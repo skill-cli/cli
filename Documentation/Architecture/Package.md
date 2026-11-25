@@ -101,7 +101,7 @@ installation paths, locking, transaction journals, and pruning. Read commands
 may populate caches, while doctor only inspects existing state. Mutating
 commands recover a consistent generation and retry once with a stderr notice.
 Doctor reports pending recovery as an error without changing state. See core's
-[state architecture](https://github.com/agents-tools/core/blob/0b334435a93a455cebaf8134e030cee4f629d5e9/Documentation/Architecture/State.md)
+[state architecture](https://github.com/agents-tools/core/blob/891fcdc282a2ec0f72439a5f5c6f1116bbb486e9/Documentation/Architecture/State.md)
 for those invariants and [CLI reference](../Reference/CLI.md) for the command contract.
 
 ## Validation and Supporting Artifacts

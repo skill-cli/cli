@@ -2,7 +2,7 @@
 
 Release in dependency order: **agents-tools/core → the CLIs → their Homebrew
 taps**. This checklist owns the `skill` executable release. Core owns its
-[release policy](https://github.com/agents-tools/core/blob/0b334435a93a455cebaf8134e030cee4f629d5e9/Documentation/Reference/Release.md);
+[release policy](https://github.com/agents-tools/core/blob/891fcdc282a2ec0f72439a5f5c6f1116bbb486e9/Documentation/Reference/Release.md);
 the [skill tap](https://github.com/skill-cli/homebrew-tap#readme) owns formula
 maintenance and publication. Tagging, releases, and tap publication require
 maintainer authorization.
