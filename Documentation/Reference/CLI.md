@@ -45,15 +45,15 @@ Examples:
 | Option | Meaning | Commands |
 | --- | --- | --- |
 | `--scope project\|user` | Where state lives: project (./.agent) or user (~/.agents). Default: project. | All lifecycle and read commands; `init` uses the current directory |
-| `--agent <agent>` | Agent to install for: codex, claude-code, cursor, gemini-cli or opencode. Repeat for several. Default: the agents already recorded for this skill or source, else the declaration's agents, else codex and claude-code. | `add` |
-| `--agent <agent>` | Limit to this agent: codex, claude-code, cursor, gemini-cli or opencode. Repeat for several. Default: all recipients. | `list`, `remove`, `doctor` |
+| `--agent <agent>` | Agent to install for: codex, claude-code, cursor, gemini-cli, opencode, or antigravity. Repeat for several. Default: the agents already recorded for this skill or source, else the declaration's agents, else codex and claude-code. | `add` |
+| `--agent <agent>` | Limit to this agent: codex, claude-code, cursor, gemini-cli, opencode, or antigravity. Repeat for several. Default: all recipients. | `list`, `remove`, `doctor` |
 | `--path <subdir>` | Search this subdirectory of the source. | `add`, `list <source>`, `watch add` |
 | `--full-depth` | Discover recursively beyond conventional skill directories | `add`, `list <source>` |
 | `--mode link\|copy\|edit` | How to install: link (default), copy, or edit (a live link to a local source). | `add` |
 | `--root <dir>…` | Audit these project directories read-only. Repeat for several. | `doctor` |
 | `--json` | Emit a versioned JSON report on stdout | `list`, `install`, `doctor`, update previews, `watch status`, `watch diff` |
 
-Agents are `codex`, `claude-code`, `cursor`, `gemini-cli`, and `opencode`.
+Agents are `codex`, `claude-code`, `cursor`, `gemini-cli`, `opencode`, and `antigravity`.
 Core also accepts `claude` and `gemini` as input aliases. Output uses canonical
 IDs. On add, omitted recipients use the agents already recorded for the skill
 or source, then declaration defaults (initially Codex and Claude Code).
@@ -357,7 +357,7 @@ current directory and user scope uses HOME.
 | Project | `.agent/agents.yaml` | `.agent/agents.resolved` | `.agent/cache/` |
 | User | `~/.agents/agents.yaml` | `~/.agents/agents.resolved` | `~/.agents/cache/` |
 
-`agents.yaml` uses core's [YAML declaration format](https://github.com/agents-tools/core/blob/52b2e1ed46ff8f3278961301db684d83e58ed485/Documentation/Reference/Manifest.md).
+`agents.yaml` uses core's [YAML declaration format](https://github.com/agents-tools/core/blob/0b334435a93a455cebaf8134e030cee4f629d5e9/Documentation/Reference/Manifest.md).
 The root mapping requires `version: 1`. A declaration can combine skill and
 instruction components:
 

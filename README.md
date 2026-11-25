@@ -35,7 +35,7 @@
 
 Declare skills once, restore exact locked content with `install`, and preview
 upstream changes before applying an update. `skill` supports Codex, Claude Code,
-Cursor, Gemini CLI, and OpenCode through
+Cursor, Gemini CLI, OpenCode, and Antigravity through
 [agents-tools/core](https://github.com/agents-tools/core).
 
 This is the skills edition of [agents](https://github.com/agents-tools/cli).

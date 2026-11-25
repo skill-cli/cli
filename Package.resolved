@@ -1,12 +1,12 @@
 {
-  "originHash" : "dd1e88df463038bfeec406837ee3b5571c1af61fcd8224f1dcd558543b691a0e",
+  "originHash" : "798ec4e9d968879e804576147fa3783f30b748059cbc9eac173344169a354aff",
   "pins" : [
     {
       "identity" : "core",
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/agents-tools/core.git",
       "state" : {
-        "revision" : "52b2e1ed46ff8f3278961301db684d83e58ed485"
+        "revision" : "0b334435a93a455cebaf8134e030cee4f629d5e9"
       }
     },
     {

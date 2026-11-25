@@ -22,7 +22,7 @@ struct AgentOptions: ParsableArguments {
   @Option(
     name: .long,
     help:
-      "Limit to this agent: codex, claude-code, cursor, gemini-cli or opencode. Repeat for several. Default: all recipients.",
+      "Limit to this agent: codex, claude-code, cursor, gemini-cli, opencode, or antigravity. Repeat for several. Default: all recipients.",
     transform: AgentID.parse)
   var agent: [AgentID] = []
 
@@ -35,7 +35,7 @@ struct AddAgentOptions: ParsableArguments {
   @Option(
     name: .long,
     help:
-      "Agent to install for: codex, claude-code, cursor, gemini-cli or opencode. Repeat for several. Default: the agents already recorded for this skill or source, else the declaration's agents, else codex and claude-code.",
+      "Agent to install for: codex, claude-code, cursor, gemini-cli, opencode, or antigravity. Repeat for several. Default: the agents already recorded for this skill or source, else the declaration's agents, else codex and claude-code.",
     transform: AgentID.parse)
   var agent: [AgentID] = []
 

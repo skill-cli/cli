@@ -6,7 +6,7 @@ description: Use the skill CLI to add, list, restore, update, remove, initialize
 # skill CLI
 
 Use the installed `skill` executable (`swift-skill` is equivalent) to manage
-skills for Codex, Claude Code, Cursor, Gemini CLI, and OpenCode. Run
+skills for Codex, Claude Code, Cursor, Gemini CLI, OpenCode, and Antigravity. Run
 `skill --version` and `skill <command> --help` to inspect the available build.
 These instructions describe the command surface in this repository.
 

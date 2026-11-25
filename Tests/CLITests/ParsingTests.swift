@@ -64,9 +64,11 @@ struct ParsingTests {
       try SkillCLI.parseAsRoot([
         "remove", "one", "two", "--scope", "user", "--agent", "cursor", "--agent",
         "opencode",
+        "--agent",
+        "antigravity",
       ]) as? Remove)
     #expect(command.names == ["one", "two"] && command.location.scope == .user)
-    #expect(command.agents.recipients == [.cursor, .opencode])
+    #expect(command.agents.recipients == [.antigravity, .cursor, .opencode])
     let all = try #require(try SkillCLI.parseAsRoot(["remove", "one"]) as? Remove)
     #expect(all.agents.recipients == nil)
   }
