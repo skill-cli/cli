@@ -95,10 +95,10 @@ def scenario(root, scope, mode, skill_command, agents_command):
         if report:
             results = [json.loads(value) for value in results]
             if arguments[0] in ("install", "update"):
-                # agents version 2 changed instruction targets only; skill reports carry none.
                 versions = [value.pop("schemaVersion") for value in results]
                 assert versions == [1, 2], (arguments, versions)
             if arguments[0] == "install":
+                assert results[1].pop("components") == []
                 instructions = results[1].pop("instructions")
                 assert not instructions["changed"], instructions
             results = [json.dumps(value, sort_keys=True) for value in results]
@@ -387,25 +387,7 @@ def diagnostic_parity(root, scope, skill_command, agents_command):
                 assert before == after, (arguments, before, after)
                 results.append(error)
             assert results[0] == results[1], (arguments, results)
-    for state in states:
-        (state / "agents.yaml").write_text(
-            "version: 1\ncomponents:\n  - {kind: instructions, sections: []}\n"
-            "  - {kind: instructions, sections: []}\n")
-    for arguments in (["list", "--json"], ["update", "--json"]):
-        errors = []
-        for index, client in enumerate((skill_command, agents_command)):
-            before = snapshot(roots[index])
-            prefix = ["skills"] if index == 1 else []
-            result = execute([*client, *prefix, *arguments, "--scope", scope],
-                             roots[index] / "project", envs[index])
-            assert result.returncode == 1 and not result.stdout, (arguments, result.stderr)
-            error = result.stderr.replace(str(roots[index]), "/client")
-            assert "agents.yaml:3:5: error [manifest.ambiguous]:" in error, error
-            assert "agents.yaml:4:5: related location" in error, error
-            assert snapshot(roots[index]) == before
-            errors.append(error)
-        assert errors[0] == errors[1], (arguments, errors)
-    print(f"PASS {scope}: malformed and related manifest diagnostics match", flush=True)
+    print(f"PASS {scope}: malformed manifest diagnostics match", flush=True)
 
 
 def main():

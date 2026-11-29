@@ -29,7 +29,8 @@
               "claude-code",
               "cursor",
               "gemini-cli",
-              "opencode"
+              "opencode",
+              "antigravity"
             ]
           },
           "path": {
