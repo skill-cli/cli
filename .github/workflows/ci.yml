@@ -19,4 +19,4 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: agents-tools/github-workflows/.github/workflows/swift-package.yml@c2d32f7279064a45dd7cc152bd4be471ddc8ce33
+    uses: agents-tools/github-workflows/.github/workflows/swift-package.yml@314a41dcae51ff835a9418acfde6542d970b7f16
