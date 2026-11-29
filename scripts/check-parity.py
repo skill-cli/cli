@@ -287,14 +287,19 @@ def shared_state(root, scope, mode, skill_command, agents_command):
     assert instruction_meaning[0] and instruction_meaning[1]
     instruction_list = json.loads(call(agents_command, "instructions", "list", "--json"))
     assert instruction_list["sections"] and instruction_list["targets"]
-    lock = json.loads((state / "agents.resolved").read_text())["instructions"]
-    assert lock["sections"] and lock["targets"]
+    def locked_components(kind):
+        ledger = json.loads((state / "agents.resolved").read_text())
+        return {key: value for key, value in ledger["components"].items()
+                if value["kind"] == kind}
+
+    lock = locked_components("instructions")
+    assert lock
     deployed = target.read_bytes()
     assert b"Original instructions" in deployed
     watch_before = (state / "agents.watch").read_bytes()
     skill_before = json.loads(call(skill_command, "list", "--json"))
-    skill_lock_before = json.loads((state / "agents.resolved").read_text())["skills"]
-    assert len(skill_before["skills"]) == 1
+    skill_lock_before = locked_components("skills")
+    assert skill_lock_before and len(skill_before["skills"]) == 1
 
     def preserved():
         declaration = manifest.read_text()
@@ -302,14 +307,14 @@ def shared_state(root, scope, mode, skill_command, agents_command):
         assert "# Preserve instruction selection" in declaration
         assert instruction_declaration() == instruction_meaning
         assert json.loads(call(agents_command, "instructions", "list", "--json")) == instruction_list
-        assert json.loads((state / "agents.resolved").read_text())["instructions"] == lock
+        assert locked_components("instructions") == lock
         assert target.read_bytes() == deployed
 
     skill(source, "demo", "Updated skill")
     commit()
     call(skill_command, "update", "demo", "--apply")
     updated = json.loads(call(skill_command, "list", "--json"))
-    assert json.loads((state / "agents.resolved").read_text())["skills"] != skill_lock_before
+    assert locked_components("skills") != skill_lock_before
     skill_target = Path(updated["skills"][0]["path"]) / "SKILL.md"
     assert "Updated skill" in skill_target.read_text()
     preserved()

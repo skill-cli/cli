@@ -21,8 +21,9 @@ skill (executable product)
            └─> AgentsUpdates (fixture setup)
 ```
 
-`Package.swift` owns the graph and the core revision used during development;
-[release preparation](../Reference/Release.md) selects a published version range. This repository has no library target. The CLI target does not directly depend on
+`Package.swift` owns the graph and the supported Core version range.
+`Package.resolved` records the exact version used for builds. This repository
+has no library target. The CLI target does not directly depend on
 `AgentsInstructions` or on the `agents` CLI package.
 
 The CLI owns argument validation, help, version output, JSON report schemas,
@@ -101,7 +102,7 @@ installation paths, locking, transaction journals, and pruning. Read commands
 may populate caches, while doctor only inspects existing state. Mutating
 commands recover a consistent generation and retry once with a stderr notice.
 Doctor reports pending recovery as an error without changing state. See core's
-[state architecture](https://github.com/agents-tools/core/blob/25d965fa18465f60341ba81bff4a511766d7659b/Documentation/Architecture/State.md)
+[state architecture](https://github.com/agents-tools/core/blob/0.3.1/Documentation/Architecture/State.md)
 for those invariants and [CLI reference](../Reference/CLI.md) for the command contract.
 
 ## Validation and Supporting Artifacts

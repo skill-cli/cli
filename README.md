@@ -179,7 +179,7 @@ swift run skill --help
 )
 ```
 
-The package pins agents-tools/core to the revision in `Package.swift`. The build-time
+The package uses the agents-tools/core version range in `Package.swift` and the exact version in `Package.resolved`. The build-time
 version is `BuildInfo.version` in `Sources/CLI/EntryPoint.swift`.
 
 ## License
