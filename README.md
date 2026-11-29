@@ -146,6 +146,7 @@ skill add . --path skills/skill-cli --scope user --agent codex --mode edit
 
 - macOS 15 or later, or Linux
 - Swift 6.3 or later to build from source
+- SQLite 3 headers and library for Linux source builds (`libsqlite3-dev` on Ubuntu)
 - Git for source repositories
 
 ## Documentation
