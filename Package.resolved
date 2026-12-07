@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/agents-tools/core.git",
       "state" : {
-        "revision" : "ce6640adeb53ce0152134547938a6e13472e28b5",
-        "version" : "0.3.1"
+        "revision" : "a5150eb2f728e7babfc9427d7fa47b8bbf941873",
+        "version" : "0.3.3"
       }
     },
     {
