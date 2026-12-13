@@ -363,7 +363,7 @@ With `--scope user`, each recipient gets its own installation. Codex uses
 `$CLAUDE_CONFIG_DIR/skills` (default `~/.claude/skills`). Run
 `skill list --scope user --json` to see each managed path.
 
-`agents.yaml` uses core's [YAML declaration format](https://github.com/agents-tools/agents-core/blob/40fe16f5529325c60c41270ba6ff535f31ad0308/Documentation/Reference/Manifest.md).
+`agents.yaml` uses core's [YAML declaration format](https://github.com/agents-tools/agents-core/blob/0.3.8/Documentation/Reference/Manifest.md).
 The root mapping requires `version: 1`. A declaration can combine skill and
 instruction components:
 
