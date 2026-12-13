@@ -14,8 +14,9 @@ sources when they do not already know where a skill lives.
 ## Boundary
 
 This proposal does not reserve a public command name and does not change the
-current CLI reference. Any future surface must be designed from the shared dependency model in agents-tools/core, with command parsing and
-presentation owned here:
+current CLI reference. Any future surface must use the shared dependency
+model in agents-tools/agents-core. This package owns command parsing and
+presentation.
 
 - `add <source>` mutates project skill dependencies.
 - `install` materializes `.agent/agents.resolved`.

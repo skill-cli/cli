@@ -9,27 +9,27 @@ let package = Package(
   dependencies: [
     .package(url: "https://github.com/apple/swift-argument-parser", from: "1.7.0"),
     .package(
-      url: "https://github.com/agents-tools/core.git",
-      "0.3.1"..<"0.4.0"),
+      url: "https://github.com/agents-tools/agents-core.git",
+      "0.3.8"..<"0.4.0"),
   ],
   targets: [
     .executableTarget(
       name: "CLI",
       dependencies: [
         .product(name: "ArgumentParser", package: "swift-argument-parser"),
-        .product(name: "AgentsCore", package: "core"),
-        .product(name: "AgentsManifest", package: "core"),
-        .product(name: "AgentsSkills", package: "core"),
-        .product(name: "AgentsUpdates", package: "core"),
+        .product(name: "AgentsCore", package: "agents-core"),
+        .product(name: "AgentsManifest", package: "agents-core"),
+        .product(name: "AgentsSkills", package: "agents-core"),
+        .product(name: "AgentsUpdates", package: "agents-core"),
       ]),
     .testTarget(
       name: "CLITests",
       dependencies: [
         "CLI",
-        .product(name: "AgentsCore", package: "core"),
-        .product(name: "AgentsManifest", package: "core"),
-        .product(name: "AgentsInstructions", package: "core"),
-        .product(name: "AgentsUpdates", package: "core"),
+        .product(name: "AgentsCore", package: "agents-core"),
+        .product(name: "AgentsManifest", package: "agents-core"),
+        .product(name: "AgentsInstructions", package: "agents-core"),
+        .product(name: "AgentsUpdates", package: "agents-core"),
       ]),
   ],
   swiftLanguageModes: [.v6]

@@ -5,7 +5,16 @@ family [versioning policy](https://github.com/agents-tools/.github/blob/master/V
 and the [release checklist](Documentation/Reference/Release.md).
 Earlier history is in [GitHub releases](https://github.com/skill-cli/cli/releases).
 
-## [Unreleased]
+## Unreleased
+
+## 0.5.1
+
+### Changed
+
+- Upgraded agents-tools/agents-core from 0.3.1 to 0.3.8 for skill and watch
+  operations. User-scope skills now install in each agent’s own directory.
+  Review existing entries in `~/.agents/skills` when upgrading. Agents can
+  still discover skills there even if only one agent should use them.
 
 ## [0.5.0]
 
@@ -107,7 +116,6 @@ Built on agents-tools/core 0.1.1.
 - Adding or installing a skill never replaces a directory, file, or link that
   the scope's lock does not manage, such as a hand-written skill.
 
-[Unreleased]: https://github.com/skill-cli/cli/compare/v0.4.0...master
 [0.4.0]: https://github.com/skill-cli/cli/compare/v0.3.2...v0.4.0
 [0.3.2]: https://github.com/skill-cli/cli/compare/v0.3.1...v0.3.2
 [0.3.1]: https://github.com/skill-cli/cli/compare/v0.3.0...v0.3.1

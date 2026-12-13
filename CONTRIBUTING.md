@@ -83,7 +83,7 @@ links, executable-mode changes, removals, and multiline Git diagnostics.
 - Keep parsing, terminal output, recovery presentation, and exit codes in
   `Sources/CLI`; test them in `Tests/CLITests`.
 - Port shared command changes from agents-tools/cli, keeping the layout parallel.
-- Change reusable behavior and its tests in agents-tools/core. The command target
+- Change reusable behavior and its tests in agents-tools/agents-core. The command target
   calls `SkillOperations` and uses `AgentsManifest` value types to display
   diagnostics; declaration fixtures pass `AgentsCore` domain values through
   the manifest document editor.
@@ -91,18 +91,21 @@ links, executable-mode changes, removals, and multiline Git diagnostics.
 - Update the CLI reference, schemas, companion skill, and architecture when
   their contracts change. Keep historical records in their owning directories.
 
-Core is pinned by revision during development. To test an authorized core worktree
-without changing the manifest:
+To test a local agents-core checkout, point SwiftPM at the worktree.
 
 ```sh
 swift package resolve
-swift package edit core --path /path/to/core-worktree
-swift test
-swift package unedit core
+swift package edit agents-core --path /path/to/agents-core-worktree
 ```
 
-Restore the published dependency before delivery and validate the resolved
-revision. Follow [Releasing skill](Documentation/Reference/Release.md) for
+Run the isolated tests in the [development loop](#development-loop), then
+restore the dependency declared in the manifest.
+
+```sh
+swift package unedit agents-core
+```
+
+Verify the resolved revision before delivery. Follow [Releasing skill](Documentation/Reference/Release.md) for
 version ranges, version checks, signed tags, releases, and tap validation.
 
 ## Pull Requests

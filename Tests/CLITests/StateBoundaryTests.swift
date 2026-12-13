@@ -50,7 +50,8 @@ struct StateBoundaryTests {
         at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
       try targetBytes.write(to: url)
     }
-    let installed = targetRoot.appendingPathComponent(".agents/skills/demo/SKILL.md")
+    let skillPath = scope == .user ? ".codex/skills/demo/SKILL.md" : ".agents/skills/demo/SKILL.md"
+    let installed = targetRoot.appendingPathComponent(skillPath)
     try FileManager.default.removeItem(at: installed)
     try fixture.skill(body: "New committed skill")
     try fixture.commit()
