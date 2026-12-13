@@ -28,7 +28,7 @@ struct ExecutableTests {
     let installed = URL(fileURLWithPath: try #require(item["path"] as? String))
     #expect(installed.path.hasPrefix(fixture.root.path))
     let humanList = try fixture.success(["list"] + scopeArguments).stdout
-    let displayPath = scope == "user" ? "~/.agents/skills/demo" : ".agents/skills/demo"
+    let displayPath = scope == "user" ? "~/.codex/skills/demo" : ".agents/skills/demo"
     #expect(humanList.contains(displayPath))
     #expect(!humanList.contains(installed.path))
     let lock = try Data(contentsOf: fixture.state("agents.resolved", scope: scope))
@@ -339,7 +339,7 @@ struct ExecutableTests {
     ])
     #expect(
       FileManager.default.fileExists(
-        atPath: fixture.home.appendingPathComponent(".agents/skills/unknown/SKILL.md").path))
+        atPath: fixture.home.appendingPathComponent(".codex/skills/unknown/SKILL.md").path))
   }
 
   @Test func helpStopsCommandValidationAtTerminator() throws {

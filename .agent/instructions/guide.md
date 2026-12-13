@@ -7,7 +7,7 @@ description: Keep skill-cli a thin command layer that mirrors the agents CLI and
 
 - This package is a command layer. Keep CLI parsing and terminal behavior in
   `Sources/CLI`; reusable behavior belongs to `AgentsCore` and `AgentsSkills`
-  in agents-tools/core.
+  in agents-tools/agents-core.
 - Mirror the agents-tools/cli file layout and shared command behavior.
 - Call only `SkillOperations`; preserve instruction declarations, locked
   records and target files.

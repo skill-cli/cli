@@ -357,7 +357,13 @@ current directory and user scope uses HOME.
 | Project | `.agent/agents.yaml` | `.agent/agents.resolved` | `.agent/cache/` |
 | User | `~/.agents/agents.yaml` | `~/.agents/agents.resolved` | `~/.agents/cache/` |
 
-`agents.yaml` uses core's [YAML declaration format](https://github.com/agents-tools/core/blob/0.3.1/Documentation/Reference/Manifest.md).
+Project skills install in `.agents/skills` or, for Claude Code, `.claude/skills`.
+With `--scope user`, each recipient gets its own installation. Codex uses
+`$CODEX_HOME/skills` (default `~/.codex/skills`) and Claude Code uses
+`$CLAUDE_CONFIG_DIR/skills` (default `~/.claude/skills`). Run
+`skill list --scope user --json` to see each managed path.
+
+`agents.yaml` uses core's [YAML declaration format](https://github.com/agents-tools/agents-core/blob/40fe16f5529325c60c41270ba6ff535f31ad0308/Documentation/Reference/Manifest.md).
 The root mapping requires `version: 1`. A declaration can combine skill and
 instruction components:
 

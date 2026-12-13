@@ -15,12 +15,13 @@ struct SkillRenderingTests {
     let cache = home.appendingPathComponent(".agents/cache/materialized")
     try FileManager.default.createDirectory(
       at: cache.appendingPathComponent("old/pdf"), withIntermediateDirectories: true)
-    let target = home.appendingPathComponent(".agents/skills/pdf")
+    let target = home.appendingPathComponent(".codex/skills/pdf")
     let before =
-      relative ? "../cache/materialized/old/pdf" : cache.appendingPathComponent("old/pdf").path
+      relative
+      ? "../../.agents/cache/materialized/old/pdf" : cache.appendingPathComponent("old/pdf").path
     let after =
       relative
-      ? "../cache/materialized/new/pdf"
+      ? "../../.agents/cache/materialized/new/pdf"
       : alias.appendingPathComponent(".agents/cache/materialized/new/pdf").path
     func entry(_ value: SkillFileEntry) throws -> Any {
       try JSONSerialization.jsonObject(with: JSONEncoder().encode(value))

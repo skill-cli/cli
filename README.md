@@ -36,7 +36,7 @@
 Declare skills once, restore exact locked content with `install`, and preview
 upstream changes before applying an update. `skill` supports Codex, Claude Code,
 Cursor, Gemini CLI, OpenCode, and Antigravity through
-[agents-tools/core](https://github.com/agents-tools/core).
+[agents-tools/agents-core](https://github.com/agents-tools/agents-core).
 
 This is the skills edition of [agents](https://github.com/agents-tools/cli).
 `skill add|list|remove|update|init` matches `agents skills` commands;
@@ -180,8 +180,9 @@ swift run skill --help
 )
 ```
 
-The package uses the agents-tools/core version range in `Package.swift` and the exact version in `Package.resolved`. The build-time
-version is `BuildInfo.version` in `Sources/CLI/EntryPoint.swift`.
+`Package.swift` declares the agents-tools/agents-core dependency, and
+`Package.resolved` records the exact revision. The executable gets its version
+from `BuildInfo.version` in `Sources/CLI/EntryPoint.swift`.
 
 ## License
 

@@ -1,8 +1,8 @@
 # Releasing skill
 
-Release in dependency order: **agents-tools/core → the CLIs → their Homebrew
+Release in dependency order: **agents-tools/agents-core → the CLIs → their Homebrew
 taps**. This checklist owns the `skill` executable release. Core owns its
-[release policy](https://github.com/agents-tools/core/blob/0.3.1/Documentation/Reference/Release.md);
+[release policy](https://github.com/agents-tools/agents-core/blob/40fe16f5529325c60c41270ba6ff535f31ad0308/Documentation/Reference/Release.md);
 the [skill tap](https://github.com/skill-cli/homebrew-tap#readme) owns formula
 maintenance and publication. Tagging, releases, and tap publication require
 maintainer authorization.
@@ -26,7 +26,7 @@ changelog entry in the requirement's final delivery candidate.
    minor-bounded range while core is `0.x`, for example:
 
    ```swift
-   .package(url: "https://github.com/agents-tools/core.git", "0.2.3"..<"0.3.0")
+   .package(url: "https://github.com/agents-tools/agents-core.git", "0.3.8"..<"0.4.0")
    ```
 
    Use the actual released version and the next minor version with patch zero.
