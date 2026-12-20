@@ -18,7 +18,7 @@ jobs:
   policy:
     permissions:
       contents: read
-    uses: agents-tools/github-workflows/.github/workflows/policy.yml@54a87dedc9c366977a48bc03c98cfd951cc5f66d
+    uses: agents-tools/github-workflows/.github/workflows/policy.yml@c43c31fcb6dbe8fbde9bfc72621951ac741d784d
     with:
       allow-terms: |
         ChatGPT
