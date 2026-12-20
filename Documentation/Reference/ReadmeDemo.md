@@ -21,7 +21,7 @@ Render and check both terminal SVGs and the social preview locally with the
 [skill-cli/.github's DESIGN](https://github.com/skill-cli/.github/blob/master/DESIGN.md),
 [fonts](https://github.com/skill-cli/.github/tree/master/.github/design/fonts),
 and [catalog](https://github.com/skill-cli/.github/blob/master/profile/catalog.json).
-Follow the toolchain's [renderer reference](https://github.com/showxu/skills/blob/master/skills/github-readme-design/references/renderers.md)
+Follow the toolchain's renderer reference
 for setup, rendering, and check commands. Keep temporary inputs under ignored
 `.build/` in a task worktree. The terminal SVGs outline text in Google Sans Code.
 Review both appearances and commit the exports with the accepted recording.
