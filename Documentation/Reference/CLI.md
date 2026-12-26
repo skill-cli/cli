@@ -274,7 +274,7 @@ With `--scope user`, each recipient gets its own installation. Codex uses
 `$CLAUDE_CONFIG_DIR/skills` (default `~/.claude/skills`). Run
 `skill list --scope user --json` to see each managed path.
 
-`facet.yaml` uses core's [YAML declaration format](https://github.com/kagome-sh/core/blob/master/Documentation/Reference/Manifest.md).
+`facet.yaml` uses core's [YAML declaration format](https://github.com/kagome-sh/kagome-core/blob/master/Documentation/Reference/Manifest.md).
 The root mapping requires `version: 1`. A declaration can combine skill and
 instruction components:
 

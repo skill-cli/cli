@@ -15,7 +15,7 @@ sources when they do not already know where a skill lives.
 
 This proposal does not reserve a public command name and does not change the
 current CLI reference. Any future surface must use the shared dependency
-model in kagome-sh/core. This package owns command parsing and
+model in kagome-sh/kagome-core. This package owns command parsing and
 presentation.
 
 - `add <source>` mutates project skill dependencies.

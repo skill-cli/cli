@@ -6,7 +6,7 @@
 
 - This package is a command layer. Keep CLI parsing and terminal behavior in
   `Sources/CLI`; reusable behavior belongs to `KagomeCore` and `KagomeSkills`
-  in kagome-sh/core.
+  in kagome-sh/kagome-core.
 - Mirror the Facet CLI file layout and shared skill command behavior.
 - Call only `SkillOperations`; preserve other component declarations, locked
   records, and target files.

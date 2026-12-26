@@ -79,7 +79,7 @@ under `.build/` and are removed after the run.
 - Keep parsing, terminal output, recovery presentation, and exit codes in
   `Sources/CLI`; test them in `Tests/CLITests`.
 - Port shared command changes from kagome-sh/facet, keeping the layout parallel.
-- Change reusable behavior and its tests in kagome-sh/core. The command target
+- Change reusable behavior and its tests in kagome-sh/kagome-core. The command target
   calls `SkillOperations` and uses `KagomeManifest` value types to display
   diagnostics; declaration fixtures pass `KagomeCore` domain values through
   the manifest document editor.
@@ -87,7 +87,7 @@ under `.build/` and are removed after the run.
 - Update the CLI reference, schemas, companion skill, and architecture when
   their contracts change. Keep historical records in their owning directories.
 
-For local integration, build with the sibling `../core` checkout. Follow
+For local integration, build with the sibling `../kagome-core` checkout. Follow
 [Releasing skill](Documentation/Reference/Release.md) to switch to a published
 core dependency and validate a release.
 

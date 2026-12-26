@@ -1,7 +1,7 @@
 # Package Architecture
 
 `skill-cli` builds the `skill` executable, a skills command layer over
-[kagome-sh/core](https://github.com/kagome-sh/core). Source builds support
+[kagome-sh/kagome-core](https://github.com/kagome-sh/kagome-core). Source builds support
 macOS and Linux. `Package.swift` owns the Swift language/toolchain and macOS
 deployment minimums; `.github/swift-package.json` pins the CI toolchains.
 
@@ -93,7 +93,7 @@ installation paths, locking, transaction journals, and pruning. Read commands
 may populate caches, while doctor only inspects existing state. Mutating
 commands recover a consistent generation and retry once with a stderr notice.
 Doctor reports pending recovery as an error without changing state. See core's
-[state architecture](https://github.com/kagome-sh/core/blob/master/Documentation/Architecture/State.md)
+[state architecture](https://github.com/kagome-sh/kagome-core/blob/master/Documentation/Architecture/State.md)
 for those invariants and [CLI reference](../Reference/CLI.md) for the command contract.
 
 ## Validation and Supporting Artifacts

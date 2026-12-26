@@ -36,7 +36,7 @@
 Declare skills once, restore exact locked content with `install`, and preview
 upstream changes before applying an update. `skill` supports Codex, Claude Code,
 Cursor, Gemini CLI, OpenCode, and Antigravity through
-[kagome-sh/core](https://github.com/kagome-sh/core).
+[kagome-sh/kagome-core](https://github.com/kagome-sh/kagome-core).
 
 `skill` is the skills edition of [Facet](https://github.com/kagome-sh/facet),
 maintained independently in [skill-cli/cli](https://github.com/skill-cli/cli).
@@ -169,7 +169,7 @@ swift run skill --help
 )
 ```
 
-`Package.swift` uses a sibling `../core` checkout for local integration.
+`Package.swift` uses a sibling `../kagome-core` checkout for local integration.
 `Package.resolved` pins the remote SwiftPM dependencies. The executable gets its version
 from `BuildInfo.version` in `Sources/CLI/EntryPoint.swift`.
 
