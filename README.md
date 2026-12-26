@@ -169,7 +169,7 @@ swift run skill --help
 )
 ```
 
-`Package.swift` uses a sibling `../kagome-core` checkout for local integration.
+`Package.swift` declares the Core revision for development builds.
 `Package.resolved` pins the remote SwiftPM dependencies. The executable gets its version
 from `BuildInfo.version` in `Sources/CLI/EntryPoint.swift`.
 

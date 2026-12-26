@@ -19,4 +19,4 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: kagome-sh/github-workflows/.github/workflows/swift-package.yml@26c1633f76669130ca0f9bb5e42566223ee760d1
+    uses: kagome-sh/github-workflows/.github/workflows/swift-package.yml@4dbdb36526d2d9e3cf0870796c4ba8a40b4319f3

@@ -22,8 +22,8 @@ skill (executable product)
            └─> KagomeUpdates (fixture setup)
 ```
 
-`Package.swift` owns the graph and uses a sibling core checkout for local
-integration. `Package.resolved` records the exact remote dependency versions.
+`Package.swift` owns the graph and pins a remote Core revision.
+`Package.resolved` records the exact remote dependency revisions.
 
 The CLI owns argument validation, help, version output, JSON report schemas,
 terminal rendering, recovery notices, and exit codes. It displays located

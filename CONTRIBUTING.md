@@ -87,9 +87,8 @@ under `.build/` and are removed after the run.
 - Update the CLI reference, schemas, companion skill, and architecture when
   their contracts change. Keep historical records in their owning directories.
 
-For local integration, build with the sibling `../kagome-core` checkout. Follow
-[Releasing skill](Documentation/Reference/Release.md) to switch to a published
-core dependency and validate a release.
+Follow [Releasing skill](Documentation/Reference/Release.md) to select a
+published Core version and validate a release.
 
 ## Pull Requests
 

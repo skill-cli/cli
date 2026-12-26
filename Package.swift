@@ -8,7 +8,9 @@ let package = Package(
   products: [.executable(name: "skill", targets: ["CLI"])],
   dependencies: [
     .package(url: "https://github.com/apple/swift-argument-parser", from: "1.7.0"),
-    .package(path: "../kagome-core"),
+    .package(
+      url: "https://github.com/kagome-sh/kagome-core.git",
+      revision: "dc73065db3863e92de4183c4bd1f9e66d48ec873"),
   ],
   targets: [
     .executableTarget(
