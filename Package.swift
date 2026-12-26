@@ -10,7 +10,7 @@ let package = Package(
     .package(url: "https://github.com/apple/swift-argument-parser", from: "1.7.0"),
     .package(
       url: "https://github.com/kagome-sh/kagome-core.git",
-      revision: "dc73065db3863e92de4183c4bd1f9e66d48ec873"),
+      revision: "d4b49b389b49b7047f4e0851b01c8175a868f963"),
   ],
   targets: [
     .executableTarget(
