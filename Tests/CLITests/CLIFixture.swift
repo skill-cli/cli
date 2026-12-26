@@ -25,7 +25,7 @@ final class CLIFixture {
   let home: URL
   let project: URL
   let source: URL
-  let environment: [String: String]
+  var environment: [String: String]
 
   init() throws {
     let temporary =
@@ -168,8 +168,7 @@ final class CLIFixture {
     }
   }
 
-  private func process(_ executable: URL, _ arguments: [String], directory: URL) throws -> CLIResult
-  {
+  func process(_ executable: URL, _ arguments: [String], directory: URL) throws -> CLIResult {
     let stdout = root.appendingPathComponent("stdout")
     let stderr = root.appendingPathComponent("stderr")
     try Data().write(to: stdout)
