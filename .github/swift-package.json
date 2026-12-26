@@ -5,6 +5,10 @@
   "demo": {"product": "skill"},
   "commands": [
     {
+      "name": "cli-reference-generation",
+      "run": "swift build && python3 Scripts/generate-cli-reference.py --check"
+    },
+    {
       "name": "linux-swift-6.4.1",
       "runner": "ubuntu-24.04",
       "run": "bash .github/ci/test-linux.sh swift:6.4.1-noble@sha256:6304481cf2717966b7ba175162e397ea2f2cc3161909f2b2a5cf40036079a0f7"

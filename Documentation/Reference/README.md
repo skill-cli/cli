@@ -4,7 +4,9 @@ This directory holds supporting reference material for `skill-cli`.
 
 ## Files
 
-- `CLI.md`: current command reference
+- `CLI.md`: behavior, scope, side effects, and exit status
+- `Commands.md`: generated command and option tables (`Scripts/generate-cli-reference.py`)
+- `JSONSchemas.md`: generated JSON schema summary (`Scripts/generate-cli-reference.py`)
 - `Release.md`: source release checks and tap handoff
 - [ReadmeDemo.md](ReadmeDemo.md): recording and rendering the README demo
 - `Schemas/`: versioned CLI JSON report schemas
