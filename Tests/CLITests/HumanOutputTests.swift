@@ -1,5 +1,5 @@
-import AgentsCore
 import Foundation
+import KagomeCore
 import Testing
 
 @testable import CLI
@@ -7,7 +7,7 @@ import Testing
 struct HumanOutputTests {
   @Test func nonGitProcessFailuresGetTheGenericRemedy() {
     #expect(
-      Terminal.failureRemedy(CoreError.commandFailed("tar -xf archive.tar"), command: Install())
+      Terminal.failureRemedy(CoreError.commandFailed("tar -xf archive.tar"))
         == "check the command arguments and filesystem permissions")
   }
 

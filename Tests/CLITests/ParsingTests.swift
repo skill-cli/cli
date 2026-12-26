@@ -1,5 +1,5 @@
-import AgentsCore
 import ArgumentParser
+import KagomeCore
 import Testing
 
 @testable import CLI

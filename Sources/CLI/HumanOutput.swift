@@ -1,6 +1,6 @@
-import AgentsCore
-import AgentsSkills
 import Foundation
+import KagomeCore
+import KagomeSkills
 
 struct HumanPaths {
   let scope: InstallScope
@@ -116,13 +116,6 @@ enum HumanFileEntry: Equatable {
     }
   }
 
-  init(_ entry: WatchFileEntry) {
-    switch entry {
-    case .file(let data, let executable): self = .file(data, executable: executable)
-    case .directory: self = .directory
-    case .symbolicLink(let target): self = .symbolicLink(target)
-    }
-  }
 }
 
 extension Terminal {

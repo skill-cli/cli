@@ -1,11 +1,16 @@
 # Changelog
 
 User-visible changes are recorded here in Keep a Changelog style. Follow the
-family [versioning policy](https://github.com/agents-tools/.github/blob/master/VERSIONING.md)
+family [versioning policy](https://github.com/kagome-sh/.github/blob/master/VERSIONING.md)
 and the [release checklist](Documentation/Reference/Release.md).
 Earlier history is in [GitHub releases](https://github.com/skill-cli/cli/releases).
 
 ## Unreleased
+
+- `skill` shares `facet.yaml` and `facet.lock` with Facet. See the
+  [state reference](Documentation/Reference/CLI.md#doctor-and-state) for the
+  project and user locations.
+- Removed `skill watch`. Use `skill update` to preview changes to installed skills.
 
 ## 0.5.1
 

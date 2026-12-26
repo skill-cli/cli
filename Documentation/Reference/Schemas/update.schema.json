@@ -69,7 +69,7 @@
           },
           "lockMissing": {
             "type": "boolean",
-            "description": "Before membership is unrecorded because agents.resolved is missing."
+            "description": "Before membership is unrecorded because facet.lock is missing."
           },
           "membership": {
             "type": "array",

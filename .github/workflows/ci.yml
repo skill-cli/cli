@@ -19,4 +19,4 @@ jobs:
     permissions:
       contents: read
       actions: read
-    uses: agents-tools/github-workflows/.github/workflows/swift-package.yml@c43c31fcb6dbe8fbde9bfc72621951ac741d784d
+    uses: kagome-sh/github-workflows/.github/workflows/swift-package.yml@26c1633f76669130ca0f9bb5e42566223ee760d1

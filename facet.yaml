@@ -1,0 +1,13 @@
+version: 1
+sources:
+  kagome:
+    url: https://github.com/kagome-sh/.github
+    requirement: {branch: master}
+    subpath: .agents
+components:
+  - kind: instructions
+    agents: [claude-code, codex]
+    sections:
+      - {name: guide}
+      - {name: shared/swift-package-route, source: kagome}
+      - {name: shared/swift-package-tests, source: kagome}

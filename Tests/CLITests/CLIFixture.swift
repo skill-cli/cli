@@ -1,6 +1,6 @@
-import AgentsCore
-import AgentsManifest
 import Foundation
+import KagomeCore
+import KagomeManifest
 import Testing
 
 struct CLIResult {
@@ -14,6 +14,13 @@ struct CLIResult {
 }
 
 final class CLIFixture {
+  static let unstartedJournal = Data(
+    """
+    {"version":2,"id":"00000000-0000-4000-8000-000000000001","scope":"project",
+    "roots":{},"phase":"preparing","entries":[],"containers":[],"disposing":false,
+    "footprint":[],"reservationsReady":false,"finalized":false}
+    """.utf8)
+
   let root: URL
   let home: URL
   let project: URL
@@ -21,7 +28,11 @@ final class CLIFixture {
   let environment: [String: String]
 
   init() throws {
-    root = FileManager.default.temporaryDirectory.appendingPathComponent("skill-cli-\(UUID())")
+    let temporary =
+      ProcessInfo.processInfo.environment["TMPDIR"].map {
+        URL(fileURLWithPath: $0, isDirectory: true)
+      } ?? FileManager.default.temporaryDirectory
+    root = temporary.standardizedFileURL.appendingPathComponent("skill-cli-\(UUID())")
     home = root.appendingPathComponent("home")
     project = root.appendingPathComponent("project")
     source = root.appendingPathComponent("source")
@@ -72,8 +83,9 @@ final class CLIFixture {
   }
 
   @discardableResult
-  func git(_ arguments: [String]) throws -> CLIResult {
-    let result = try process(URL(fileURLWithPath: "/usr/bin/git"), arguments, directory: source)
+  func git(_ arguments: [String], directory: URL? = nil) throws -> CLIResult {
+    let result = try process(
+      URL(fileURLWithPath: "/usr/bin/git"), arguments, directory: directory ?? source)
     try #require(result.status == 0, "git \(arguments): \(result.stderr)")
     return result
   }
@@ -120,7 +132,7 @@ final class CLIFixture {
   }
 
   func writeManifest(_ text: String, scope: String = "project") throws {
-    let url = state("agents.yaml", scope: scope)
+    let url = state("facet.yaml", scope: scope)
     let bytes = Array(text.utf8)
     _ = try DeclarationDocument(bytes: bytes, identity: DocumentIdentity(url.path))
     try FileManager.default.createDirectory(
@@ -131,14 +143,14 @@ final class CLIFixture {
   func editManifest(
     scope: String = "project", _ edits: (DeclarationDocument) throws -> [ManifestEdit]
   ) throws {
-    if !FileManager.default.fileExists(atPath: state("agents.yaml", scope: scope).path) {
+    if !FileManager.default.fileExists(atPath: state("facet.yaml", scope: scope).path) {
       try writeManifest(
         "version: 1\n",
         scope: scope)
     }
     let document = try #require(try store(scope: scope).loadManifest())
     let change = try document.preparing(edits(document))
-    try Data(change.bytes).write(to: state("agents.yaml", scope: scope))
+    try Data(change.bytes).write(to: state("facet.yaml", scope: scope))
   }
 
   func replaceSkill(_ component: ComponentDeclaration) throws {
@@ -148,9 +160,12 @@ final class CLIFixture {
   }
 
   func state(_ name: String, scope: String = "project") -> URL {
-    (scope == "user"
-      ? home.appendingPathComponent(".agents") : project.appendingPathComponent(".agent"))
-      .appendingPathComponent(name)
+    let store = store(scope: scope)
+    switch name {
+    case "facet.yaml": return store.declarationURL
+    case "facet.lock": return store.resolvedURL
+    default: return store.stateDirectory.appendingPathComponent(name)
+    }
   }
 
   private func process(_ executable: URL, _ arguments: [String], directory: URL) throws -> CLIResult

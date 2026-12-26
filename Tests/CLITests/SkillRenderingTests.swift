@@ -1,28 +1,29 @@
-import AgentsCore
-import AgentsSkills
 import Foundation
+import KagomeCore
+import KagomeSkills
 import Testing
 
 @testable import CLI
 
 struct SkillRenderingTests {
   @Test(arguments: [false, true])
-  func userCacheMovesThroughSymlinkedHomeAreHidden(relative: Bool) throws {
+  func userDeploymentMovesThroughSymlinkedHomeAreHidden(relative: Bool) throws {
     let fixture = try CLIFixture()
     let home = fixture.home.resolvingSymlinksInPath()
     let alias = fixture.root.appendingPathComponent("linked-home")
     try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: home)
-    let cache = home.appendingPathComponent(".agents/cache/materialized")
+    let deployment = home.appendingPathComponent(".local/share/kagome/deployed/materialized")
     try FileManager.default.createDirectory(
-      at: cache.appendingPathComponent("old/pdf"), withIntermediateDirectories: true)
+      at: deployment.appendingPathComponent("old/pdf"), withIntermediateDirectories: true)
     let target = home.appendingPathComponent(".codex/skills/pdf")
     let before =
       relative
-      ? "../../.agents/cache/materialized/old/pdf" : cache.appendingPathComponent("old/pdf").path
+      ? "../../.local/share/kagome/deployed/materialized/old/pdf"
+      : deployment.appendingPathComponent("old/pdf").path
     let after =
       relative
-      ? "../../.agents/cache/materialized/new/pdf"
-      : alias.appendingPathComponent(".agents/cache/materialized/new/pdf").path
+      ? "../../.local/share/kagome/deployed/materialized/new/pdf"
+      : alias.appendingPathComponent(".local/share/kagome/deployed/materialized/new/pdf").path
     func entry(_ value: SkillFileEntry) throws -> Any {
       try JSONSerialization.jsonObject(with: JSONEncoder().encode(value))
     }

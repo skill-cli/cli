@@ -1,6 +1,6 @@
-import AgentsCore
-import AgentsSkills
 import Foundation
+import KagomeCore
+import KagomeSkills
 
 // These DTOs own the CLI schema independently of core's Codable representations.
 struct InstalledListReport: Encodable {
@@ -148,11 +148,6 @@ struct FileChange: Encodable {
     after = change.after.map(FileEntry.init)
   }
 
-  init(_ change: WatchFileChange) {
-    path = change.path
-    before = change.before.map(FileEntry.init)
-    after = change.after.map(FileEntry.init)
-  }
 }
 
 struct FileEntry: Encodable {
@@ -175,19 +170,6 @@ struct FileEntry: Encodable {
     }
   }
 
-  init(_ entry: WatchFileEntry) {
-    switch entry {
-    case .file(let data, let executable):
-      kind = "file"
-      base64 = data.base64EncodedString()
-      self.executable = executable
-    case .directory:
-      kind = "directory"
-    case .symbolicLink(let target):
-      kind = "symlink"
-      destination = target
-    }
-  }
 }
 
 struct DoctorOutput: Encodable {
@@ -240,9 +222,9 @@ struct CheckItem: Encodable {
     let state = path.map { URL(fileURLWithPath: $0).standardizedFileURL.path }
     let action: String
     switch state {
-    case StateStore(scope: .user, environment: environment).directory.path:
+    case StateStore(scope: .user, environment: environment).stateDirectory.path:
       action = "'skill install --scope user'"
-    case StateStore(scope: .project, environment: environment).directory.path:
+    case StateStore(scope: .project, environment: environment).stateDirectory.path:
       action = "'skill install' in '\(environment.projectDirectory.path)'"
     default:
       action = "a command that changes the affected state directory"

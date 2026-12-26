@@ -6,10 +6,6 @@
       "output": "Installed commit for claude-code, codex (link).\nInstalled review for claude-code, codex (link)."
     },
     {
-      "command": "skill watch add ~/skills",
-      "output": "Watching local:~/skills from c132199."
-    },
-    {
       "command": "printf 'Check edge cases.\\n' >> ~/skills/review/SKILL.md",
       "output": ""
     },
@@ -18,8 +14,8 @@
       "output": ""
     },
     {
-      "command": "skill watch",
-      "output": "local:~/skills  1 commit since c132199 (now a97f57f)\n  ~ changed  review   1 file"
+      "command": "skill update",
+      "output": "~ changed  review  local:~/skills  c132199 -> a97f57f\n  = unchanged  claude-code (link)  .claude/skills/review\n  = unchanged  codex (link)  .agents/skills/review\n--- a/review/SKILL.md\n+++ b/review/SKILL.md\n@@ -4,3 +4,4 @@\n ---\n \n Read the diff.\n+Check edge cases.\n= repinned  commit  local:~/skills  c132199 -> a97f57f\n  = unchanged  claude-code (link)  .claude/skills/commit\n  = unchanged  codex (link)  .agents/skills/commit\nPreview only. Run again with --apply to write these changes."
     },
     {
       "command": "skill update --apply",

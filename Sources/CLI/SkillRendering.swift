@@ -1,6 +1,7 @@
-import AgentsCore
-import AgentsSkills
 import Foundation
+import KagomeCore
+import KagomePaths
+import KagomeSkills
 
 extension Terminal {
   static func skillMembership(
@@ -39,7 +40,7 @@ extension Terminal {
         .max { $0.count < $1.count }
       let recipients = result.membership.filter { $0.path == root }.map(\.agent)
       if change.path == root,
-        isCacheLinkChange(change, result: result, paths: paths)
+        isDeploymentLinkChange(change, result: result, paths: paths)
       {
         continue
       }
@@ -129,20 +130,7 @@ extension Terminal {
     return .symbolicLink(target)
   }
 
-  private static func physicalPath(_ url: URL) -> String {
-    var parent = url.standardizedFileURL
-    var suffix: [String] = []
-    // Preview destinations can be absent; resolve their existing ancestry.
-    while parent.path != "/" && !FileManager.default.fileExists(atPath: parent.path) {
-      suffix.append(parent.lastPathComponent)
-      parent.deleteLastPathComponent()
-    }
-    return suffix.reversed().reduce(parent.resolvingSymlinksInPath()) {
-      $0.appendingPathComponent($1)
-    }.path
-  }
-
-  private static func isCacheLinkChange(
+  private static func isDeploymentLinkChange(
     _ change: SkillFileChange, result: UpdateResult,
     paths: HumanPaths
   ) -> Bool {
@@ -152,18 +140,18 @@ extension Terminal {
       return false
     }
     if change.after != nil && result.newHash == nil && result.newRevision == nil { return false }
-    let cache = physicalPath(
-      StateStore(scope: paths.scope, environment: paths.environment).cacheDirectory)
-    func cached(_ entry: SkillFileEntry?) -> Bool {
+    let store = StateStore(scope: paths.scope, environment: paths.environment)
+    let deployment = KagomePaths.canonicalProspectivePath(store.deploymentDirectory)
+    func deployed(_ entry: SkillFileEntry?) -> Bool {
       guard let entry else { return true }
       guard case .symbolicLink(let destination) = entry else { return false }
       let target = URL(
         fileURLWithPath: destination,
         relativeTo: URL(fileURLWithPath: change.path).deletingLastPathComponent()
       )
-      return physicalPath(target).hasPrefix(cache + "/")
+      return KagomePaths.canonicalProspectivePath(target).hasPrefix(deployment + "/")
     }
-    return cached(change.before) && cached(change.after)
+    return deployed(change.before) && deployed(change.after)
   }
 }
 

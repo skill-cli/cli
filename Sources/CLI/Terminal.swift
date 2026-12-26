@@ -1,8 +1,7 @@
-import AgentsCore
-import AgentsManifest
-import AgentsSkills
-import ArgumentParser
 import Foundation
+import KagomeCore
+import KagomeManifest
+import KagomeSkills
 
 func withRecovery<T>(
   report: (String) -> Void = Terminal.notice,
@@ -72,11 +71,11 @@ enum Terminal {
     text.unicodeScalars.split(separator: "\n", omittingEmptySubsequences: false).map { String($0) }
   }
 
-  static func failureRemedy(_ error: Error, command: any ParsableCommand) -> String {
+  static func failureRemedy(_ error: Error) -> String {
     let action: String
     switch error {
     case is ManifestFailure:
-      action = "fix the reported agents.yaml diagnostics and retry"
+      action = "fix the reported facet.yaml diagnostics and retry"
     case CoreError.transactionRecovered:
       action = "retry the command after other writers finish"
     case CoreError.recoveryPending(let message)
@@ -86,23 +85,9 @@ enum Terminal {
       action =
         "run 'skill install' in the same scope (add --scope user for user state) to finish recovery"
     case CoreError.missingDeclaration:
-      action = "restore agents.yaml from version control before retrying"
-    case CoreError.notFound(let message) where message.hasPrefix("source is not subscribed:"):
-      action = "run 'skill watch' to list subscriptions"
-    case CoreError.invalidSource("expected a local path or repository URL")
-    where command is DiffWatch || command is SeenWatch || command is RemoveWatch:
-      action = "run 'skill watch' to list subscriptions"
-    case CoreError.invalidSource("invalid watch revision"):
-      action = "provide a Git revision that resolves to a commit in the watched source"
-    case CoreError.invalidSource("well-known subscriptions do not accept Git revisions"):
-      action = "omit --revision to mark the current index seen"
-    case let error as GitError:
-      switch error.operation {
-      case .resolveRevision:
-        action = "provide a Git revision that resolves to a commit in the watched source"
-      default:
-        action = "check Git access and the source location"
-      }
+      action = "restore facet.yaml from version control before retrying"
+    case is GitError:
+      action = "check Git access and the source location"
     case CoreError.invalidSource, CoreError.notFound:
       action = "check the source, names, and paths"
     case CoreError.unsafePath:
@@ -110,7 +95,7 @@ enum Terminal {
     case CoreError.invalidSkill:
       action = "check SKILL.md and existing installations with 'skill doctor'"
     case CoreError.invalidState:
-      action = "check the scope's agents.yaml, agents.resolved, and recovery journal"
+      action = "check the scope's facet.yaml, facet.lock, and recovery journal"
     case CoreError.commandFailed:
       action = "check the command arguments and filesystem permissions"
     default:

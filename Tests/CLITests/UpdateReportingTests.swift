@@ -1,5 +1,5 @@
-import AgentsCore
 import Foundation
+import KagomeCore
 import Testing
 
 @testable import CLI
@@ -123,8 +123,8 @@ struct UpdateReportingTests {
     let fixture = try CLIFixture()
     try fixture.skill("pdf")
     try fixture.success(["add", fixture.source.path, "pdf", "--mode", "edit", "--agent", "codex"])
-    try FileManager.default.removeItem(at: fixture.state("agents.resolved"))
-    let declaration = try Data(contentsOf: fixture.state("agents.yaml"))
+    try FileManager.default.removeItem(at: fixture.state("facet.lock"))
+    let declaration = try Data(contentsOf: fixture.state("facet.yaml"))
     let target = fixture.project.appendingPathComponent(".agents/skills/pdf")
     let destination = try FileManager.default.destinationOfSymbolicLink(atPath: target.path)
     let item = try updateItem(fixture.success(["update", "--json"]).json())
@@ -143,8 +143,8 @@ struct UpdateReportingTests {
     #expect(failed.status == 1)
     #expect(!failed.stdout.contains("Updated") && !failed.stdout.contains("Added"))
     #expect(failed.stderr.contains("unmanaged content at \(target.path); move or remove it first"))
-    #expect(try Data(contentsOf: fixture.state("agents.yaml")) == declaration)
-    #expect(!FileManager.default.fileExists(atPath: fixture.state("agents.resolved").path))
+    #expect(try Data(contentsOf: fixture.state("facet.yaml")) == declaration)
+    #expect(!FileManager.default.fileExists(atPath: fixture.state("facet.lock").path))
     #expect(try FileManager.default.destinationOfSymbolicLink(atPath: target.path) == destination)
   }
 

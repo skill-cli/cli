@@ -36,24 +36,21 @@
 Declare skills once, restore exact locked content with `install`, and preview
 upstream changes before applying an update. `skill` supports Codex, Claude Code,
 Cursor, Gemini CLI, OpenCode, and Antigravity through
-[agents-tools/agents-core](https://github.com/agents-tools/agents-core).
+[kagome-sh/core](https://github.com/kagome-sh/core).
 
-This is the skills edition of [agents](https://github.com/agents-tools/cli).
-`skill add|list|remove|update|init` matches `agents skills` commands;
-`skill install|update|doctor` runs the shared skill operations. Instruction
-selections, locked instruction records, and target files remain untouched.
-`skill watch` matches `agents watch` and shares its subscription state,
-including reports of instruction units and well-known artifacts.
+`skill` is the skills edition of [Facet](https://github.com/kagome-sh/facet),
+maintained independently in [skill-cli/cli](https://github.com/skill-cli/cli).
+Both CLIs share `facet.yaml` and `facet.lock`. Skill commands preserve
+other Facet declarations, locked records, and deployed files.
 
 ## Quick look
 
-Install two skills from a local Git source, watch it for changes, and apply an
-upstream update:
+Install two skills from a local Git source, preview a change, and apply the update.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/terminal/terminal-dark.svg">
-    <img src=".github/assets/terminal/terminal-light.svg" alt="Recorded terminal: install review and commit, watch their source, commit new review guidance, then inspect and apply the update.">
+    <img src=".github/assets/terminal/terminal-light.svg" alt="Terminal session showing skill installation, an update preview, and the applied update.">
   </picture>
 </p>
 
@@ -71,7 +68,7 @@ brew install skill-cli/tap/skill-cli
 skill --help
 ```
 
-For a development build of `master`, use:
+For a development build from the published `master` branch, use:
 
 ```sh
 brew install --HEAD skill-cli/tap/skill-cli
@@ -88,10 +85,6 @@ for packaging and channel details.
 skill add https://github.com/anthropics/skills.git --all --agent codex
 skill list
 skill list --scope user --json
-skill watch add https://github.com/anthropics/skills.git
-skill watch
-skill watch diff https://github.com/anthropics/skills.git
-skill watch seen https://github.com/anthropics/skills.git
 skill install
 skill update
 skill update pdf --apply
@@ -100,12 +93,12 @@ skill init my-skill
 skill doctor --root /path/to/project-a /path/to/project-b --json
 ```
 
-Project scope uses the current directory and stores `agents.yaml`,
-`agents.resolved`, `agents.watch`, and `cache/` under `.agent/`. `--scope user`
-uses `~/.agents/`. Commit the project's `agents.yaml` declaration and
-`agents.resolved` lock; keep `agents.watch` and caches out of version control.
-Core validates the YAML declaration; `agents.resolved` is tool-owned JSON.
-Skill changes preserve unrelated declaration comments, ordering, and instruction state.
+Project scope uses the current directory. Commit `facet.yaml` and `facet.lock`
+at the project root. Keep the optional machine-local `facet.local.yaml` and
+runtime state under `.agents/.facet/` out of version control. With
+`--scope user`, the shared manifest and lock default to `~/.config/kagome/`.
+See the [state reference](Documentation/Reference/CLI.md#doctor-and-state)
+for XDG paths.
 
 `add` installs in `link` mode for the recipients already recorded for that skill
 or source, otherwise for the declaration's default agents (initially Codex and
@@ -113,10 +106,6 @@ Claude Code). Repeat `--agent` to choose recipients. `link` and `copy` install
 committed, pinned content from Git sources; `edit` links a live local directory.
 An unnamed add installs the only discovered skill or prints choices when there
 are several. `--all` follows future membership changes on update.
-
-`watch` subscribes without installing content, reports changes since the last
-`watch seen`, and previews file differences. `watch remove` keeps installed
-skills and instructions. Scheduling checks is left to the caller.
 
 Commands are non-interactive. Updates preview by default; `--apply` prints the
 differences before writing. See the
@@ -164,7 +153,7 @@ skill add . --path skills/skill-cli --scope user --agent codex --mode edit
 
 ## Contributing
 
-Follow the family [change flow](https://github.com/agents-tools/.github/blob/master/MAINTENANCE.md#change-flow)
+Follow the family [change flow](https://github.com/kagome-sh/.github/blob/master/MAINTENANCE.md#change-flow)
 and read [Contributing](CONTRIBUTING.md) for the development loop and required
 CI contexts. The [development section](#development) gets a local build running.
 
@@ -180,8 +169,8 @@ swift run skill --help
 )
 ```
 
-`Package.swift` declares the agents-tools/agents-core dependency, and
-`Package.resolved` records the exact revision. The executable gets its version
+`Package.swift` uses a sibling `../core` checkout for local integration.
+`Package.resolved` pins the remote SwiftPM dependencies. The executable gets its version
 from `BuildInfo.version` in `Sources/CLI/EntryPoint.swift`.
 
 ## License

@@ -2,7 +2,7 @@
 
 This SwiftPM package owns the `skill` command layer. Keep changes small and
 aligned with [package ownership](Documentation/Architecture/Package.md).
-Follow the family [change flow](https://github.com/agents-tools/.github/blob/master/MAINTENANCE.md#change-flow)
+Follow the family [change flow](https://github.com/kagome-sh/.github/blob/master/MAINTENANCE.md#change-flow)
 for commits, review, and delivery.
 
 ## Development Loop
@@ -29,7 +29,7 @@ When changing presentation assets, follow the
 
 ## CI
 
-The family [maintenance declaration](https://github.com/agents-tools/.github/blob/master/MAINTENANCE.md#activation-and-required-checks)
+The family [maintenance declaration](https://github.com/kagome-sh/.github/blob/master/MAINTENANCE.md#activation-and-required-checks)
 owns the required contexts and their activation. The callers in
 `.github/workflows/` pin the shared workflows to a reviewed full commit SHA.
 
@@ -41,7 +41,7 @@ Required checks are exactly `policy / policy` and `validate / result`.
 | `validate / result` | Aggregate of strict formatting, tests, release build, and terminal demo recording checks using `.github/swift-package.json` |
 
 The shared workflows live in
-[agents-tools/github-workflows](https://github.com/agents-tools/github-workflows).
+[kagome-sh/github-workflows](https://github.com/kagome-sh/github-workflows).
 The macOS compiler entry uses Xcode 26.6 on macOS 26. Linux validation uses
 the digest-pinned Swift image in `.github/swift-package.json`. Formatting covers
 `Package.swift`, `Sources`, and `Tests` with `.swift-format`.
@@ -62,51 +62,34 @@ Weekly Dependabot PRs cover Swift packages and GitHub Actions.
 
 ### Shared command parity
 
-This is a manual check. To compare the shared command contract with a read-only
-`agents` checkout:
+Build both CLIs against the same core revision and pass the Facet executable
+to the manual check.
 
 ```sh
-python3 scripts/check-parity.py --agents-package /path/to/agents-tools/cli --agents-revision <full-commit-sha>
+python3 scripts/check-parity.py --facet /path/to/facet
 ```
 
-Build `skill` first. The runner archives the specified reference commit and builds
-`agents` under this worktree's `.build/agents`, uses isolated environments, and
-removes its `.agent/parity` fixtures. It compares lifecycle and watch state bytes,
-JSON reports, human stdout and stderr, and watch help across project/user scope
-and link/copy installations with multiple recipients. Human comparisons normalize
-client paths and command names; install compares the skill operation's output.
-Scenarios include repins, shared diffs, controls, empty files, binary files,
-links, executable-mode changes, removals, and multiline Git diagnostics.
+The runner compares skill lifecycle state bytes, JSON reports, human output,
+and diagnostics across project and user scope. It also checks that alternating
+between clients preserves instruction state. Fixtures use isolated environments
+under `.build/` and are removed after the run.
 
 ## Change Guidelines
 
 - Keep parsing, terminal output, recovery presentation, and exit codes in
   `Sources/CLI`; test them in `Tests/CLITests`.
-- Port shared command changes from agents-tools/cli, keeping the layout parallel.
-- Change reusable behavior and its tests in agents-tools/agents-core. The command target
-  calls `SkillOperations` and uses `AgentsManifest` value types to display
-  diagnostics; declaration fixtures pass `AgentsCore` domain values through
+- Port shared command changes from kagome-sh/facet, keeping the layout parallel.
+- Change reusable behavior and its tests in kagome-sh/core. The command target
+  calls `SkillOperations` and uses `KagomeManifest` value types to display
+  diagnostics; declaration fixtures pass `KagomeCore` domain values through
   the manifest document editor.
-- Keep instruction state and target files untouched by skill commands.
+- Preserve other components' declarations, locked records, and targets.
 - Update the CLI reference, schemas, companion skill, and architecture when
   their contracts change. Keep historical records in their owning directories.
 
-To test a local agents-core checkout, point SwiftPM at the worktree.
-
-```sh
-swift package resolve
-swift package edit agents-core --path /path/to/agents-core-worktree
-```
-
-Run the isolated tests in the [development loop](#development-loop), then
-restore the dependency declared in the manifest.
-
-```sh
-swift package unedit agents-core
-```
-
-Verify the resolved revision before delivery. Follow [Releasing skill](Documentation/Reference/Release.md) for
-version ranges, version checks, signed tags, releases, and tap validation.
+For local integration, build with the sibling `../core` checkout. Follow
+[Releasing skill](Documentation/Reference/Release.md) to switch to a published
+core dependency and validate a release.
 
 ## Pull Requests
 

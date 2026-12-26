@@ -1,6 +1,6 @@
 ---
 name: skill-cli
-description: Use the skill CLI to add, list, restore, update, remove, initialize, diagnose agent skills, or watch source changes from declared sources in project or user scope.
+description: Use the skill CLI to add, list, restore, update, remove, initialize, or diagnose agent skills from declared sources in project or user scope.
 ---
 
 # skill CLI
@@ -13,15 +13,13 @@ These instructions describe the command surface in this repository.
 ## Choose Scope and Recipients
 
 Project scope is the default and uses the current directory. Change directory
-to the intended project before running commands. Use `--scope user` for HOME's
-shared state. Declaration and lock files are `agents.yaml` and `agents.resolved`
-in project `.agent/` or user `~/.agents/`; core owns their validation and writes.
-Core validates the YAML declaration; the lock is tool-owned JSON. Skill operations
-preserve unrelated declaration comments and ordering. Instruction declarations,
-locked records, and target files stay untouched. Restore a missing `agents.yaml`
-from version control when the scope already has lock or watch state.
-Watch subscriptions in `agents.yaml` and baselines in `agents.watch` are shared
-with `agents watch`; reports include skills, instruction units, and artifacts.
+to the intended project before running commands. Facet and `skill` share
+`facet.yaml` and `facet.lock` at the project root. Use `--scope user` for
+shared user config, which defaults to `~/.config/kagome/`. Core validates
+the YAML declaration and owns the JSON lock. Skill operations preserve
+unrelated declaration comments, order, locked records, and target files,
+including any project `facet.local.yaml`. Restore a missing `facet.yaml`
+from version control when the scope already has a lock.
 
 For add, repeat `--agent` to choose recipients, for example
 `--agent codex --agent claude-code`. Omission preserves recipients already
@@ -106,39 +104,6 @@ skill doctor --root /path/to/project-a /path/to/project-b --json
 Commands never prompt. Add, install, remove, and init perform their named
 mutations immediately. Respect the user's requested scope and action.
 
-## Watch Sources
-
-```sh
-skill watch add <source> --branch main --path collection
-skill watch
-skill watch status --scope user --json
-skill watch diff <source> [name] --kind skill --json
-skill watch diff <source> [name] --kind instructions
-skill watch diff <source> [name] --kind artifact
-skill watch seen <source>
-skill watch seen <source> --revision <commit>
-skill watch remove <source>
-```
-
-Use `--scope user` on any watch subcommand for shared user state. Add accepts
-aliases, existing source IDs, or locations and the same requirement forms as
-skill add. Local sources must be Git repositories. Git subscriptions follow
-the declared branch or default branch, regardless of version or revision
-requirements; well-known sources follow their index.
-
-Add subscribes without installing content and marks current content seen;
-repeating add acknowledges it again. Status (the default) compares with that
-baseline. Diff shows full before/after snapshots; optional name and kind filters
-narrow its output. Uncommitted source files are ignored. Reports include
-instruction units and artifacts because the subscription state is shared.
-
-Seen acknowledges current content or a specified Git revision. Well-known
-sources do not accept `--revision`. Remove drops the subscription and baseline,
-keeping declarations, locks, and installed content. Diff, seen, and remove accept
-a subscribed alias, source ID, or location. Status and diff may fetch content but
-do not change state or installations. Scheduling is the caller's responsibility.
-Add, seen, and remove mutate immediately and do not accept `--json`.
-
 ## Interpret Results
 
 JSON reports have `schemaVersion: 1` and sorted keys. Missing optional values
@@ -149,9 +114,6 @@ doctor contains `ok`, `roots`, and checks with `kind: skills`.
 File snapshots use base64 for bytes, executable flags, and typed directory/symlink
 entries. Membership describes managed state independently of target presence;
 a missing lock does not grant ownership of an existing target.
-Watch status has `sources`; diff has one `source` and includes file snapshots
-with executable bits. Baselines contain full Git `revision` IDs or artifact
-digests; changes identify `skill`, `instructions`, or `artifact`.
 
 Exit status is `0` for success or doctor warnings, `1` for operation failure or
 doctor errors, and `64` for usage errors. Read the one-line stderr remedy on

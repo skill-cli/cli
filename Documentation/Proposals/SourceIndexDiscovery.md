@@ -15,11 +15,11 @@ sources when they do not already know where a skill lives.
 
 This proposal does not reserve a public command name and does not change the
 current CLI reference. Any future surface must use the shared dependency
-model in agents-tools/agents-core. This package owns command parsing and
+model in kagome-sh/core. This package owns command parsing and
 presentation.
 
 - `add <source>` mutates project skill dependencies.
-- `install` materializes `.agent/agents.resolved`.
+- `install` materializes `facet.lock`.
 - `list <source>` inspects a known source.
 - hosted source-index discovery, if added, must remain separate from resolved
   state mutation until the user chooses a concrete source.
@@ -28,7 +28,7 @@ presentation.
 
 A future source-index feature should return candidate skill sources with enough
 metadata for a caller to decide whether to run `skill add <source>`. It should
-not install, update, or alter `.agent/agents.resolved` by itself.
+not install, update, or alter `facet.lock` by itself.
 
 Open design questions:
 

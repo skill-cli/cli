@@ -1,9 +1,8 @@
 # CLI Reference
 
-`skill` manages declared skills. All resolution, installation, state, and
-recovery operations use `AgentsCore` and `AgentsSkills`. Commands match the skills
-operations of `agents`; instruction declarations, locked records, and target
-files remain untouched.
+`skill` is the skills edition of Facet. It calls `SkillOperations` in
+Kagome core and shares Facet's manifest and lock. Skill commands preserve
+declarations, locks, and targets owned by other Facet components.
 
 ## Commands
 
@@ -13,19 +12,12 @@ skill list [source] [--json]
 skill remove <names…>
 skill update [names…] [--apply | --json]
 skill init [name]
-skill watch
-skill watch add <source> [--path <dir>] [requirement options] [--scope project|user]
-skill watch status [--json] [--scope project|user]
-skill watch diff <source> [name] [--kind skill|instructions|artifact] [--json] [--scope project|user]
-skill watch seen <source> [--revision <rev>] [--scope project|user]
-skill watch remove <source> [--scope project|user]
 skill install [--json]
 skill doctor [--root <dir>…] [--json]
 ```
 
-`skill --help`, `skill watch --help`, and each command's `--help` describe
-their options. Running without a subcommand prints help. `skill watch` runs
-`watch status` and accepts its options. `skill --version`
+`skill --help` and each command's `--help` describe their options. Running
+without a subcommand prints help. `skill --version`
 prints `skill X.Y.Z` and is available only on the root command; the version
 constant lives in `Sources/CLI/EntryPoint.swift`.
 
@@ -44,14 +36,14 @@ Examples:
 
 | Option | Meaning | Commands |
 | --- | --- | --- |
-| `--scope project\|user` | Where state lives: project (./.agent) or user (~/.agents). Default: project. | All lifecycle and read commands; `init` uses the current directory |
+| `--scope project\|user` | Use project (`./facet.yaml`) or user (`~/.config/kagome/facet.yaml`) declarations. Default: project. | All lifecycle and read commands; `init` uses the current directory |
 | `--agent <agent>` | Agent to install for: codex, claude-code, cursor, gemini-cli, opencode, or antigravity. Repeat for several. Default: the agents already recorded for this skill or source, else the declaration's agents, else codex and claude-code. | `add` |
 | `--agent <agent>` | Limit to this agent: codex, claude-code, cursor, gemini-cli, opencode, or antigravity. Repeat for several. Default: all recipients. | `list`, `remove`, `doctor` |
-| `--path <subdir>` | Search this subdirectory of the source. | `add`, `list <source>`, `watch add` |
+| `--path <subdir>` | Search this subdirectory of the source. | `add`, `list <source>` |
 | `--full-depth` | Discover recursively beyond conventional skill directories | `add`, `list <source>` |
 | `--mode link\|copy\|edit` | How to install: link (default), copy, or edit (a live link to a local source). | `add` |
 | `--root <dir>…` | Audit these project directories read-only. Repeat for several. | `doctor` |
-| `--json` | Emit a versioned JSON report on stdout | `list`, `install`, `doctor`, update previews, `watch status`, `watch diff` |
+| `--json` | Emit a versioned JSON report on stdout | `list`, `install`, `doctor`, update previews |
 
 Agents are `codex`, `claude-code`, `cursor`, `gemini-cli`, `opencode`, and `antigravity`.
 Core also accepts `claude` and `gemini` as input aliases. Output uses canonical
@@ -117,9 +109,8 @@ an `@` followed by one of these labels and `:`, so SSH locations such as
 `skill add larksuite/cli lark-base --from 1.0.0`. Use at most one requirement
 selector, one `@path:`, and one `@skill:`; percent-encode an `@` inside a value
 as `%40`. A selector and an option that give the same field must agree; both
-replace the branch and path of a hosted tree URL. `agents.yaml` stores the
-structured fields, and the alias comes from the location. `watch add` accepts
-requirement and path selectors; `@skill:` applies to `add` and `list <source>`.
+replace the branch and path of a hosted tree URL. `facet.yaml` stores the
+structured fields, and the alias comes from the location.
 
 A source added by location keeps the alias that already declares it, or takes
 its last path component. When another source holds that alias, preceding
@@ -129,94 +120,6 @@ components are prefixed, as in `anthropics-skills`, then a number is appended.
 one row per recipient. `list <source>` inspects what a source provides.
 Source discovery paths can refer to cache materializations and are not stable
 identifiers; use the source ID and skill name for identity.
-
-## Watch
-
-`skill watch` shares subscriptions with `agents watch` and reports skills,
-instructions files, and well-known artifacts through the same core operations.
-Instructions files are the `.md` files in a source's `instructions/` and
-`.agents/instructions/`, subdirectories included, other than `AGENTS.md` and
-`GEMINI.md`. Each is named by its path inside the container without `.md`, such
-as `epd/review`.
-
-`watch add <source>` subscribes without installing content and records the
-current baseline as seen. Repeating add acknowledges current content again.
-Sources can be declared aliases, source locations, or existing source IDs.
-`--path` and requirement options use the same forms as `add`. A local
-source must be a Git repository. Git subscriptions follow the declared branch,
-or the default branch; version and revision requirements do not select the
-watched head. Well-known subscriptions follow the index.
-
-`watch status`, also available as `skill watch`, reports subscriptions in
-core's order. Git revisions are abbreviated to seven characters:
-
-```text
-local:~/Developer/team-rules  1 commit since 6c09c94 (now 9661957)
-  ~ changed  code-review (instructions)   1 file
-  ~ changed  pdf   1 file
-```
-
-The Git count is commits reachable from the current head but not the seen
-revision. A well-known source shows `N artifacts changed` (singular for one),
-or `up to date`. Instruction and artifact names carry `(instructions)` or
-`(artifact)`; skills have no suffix. Changed items show `1 file` or `N files`;
-new and removed items omit the file count. An empty scope prints
-`No watched sources.`
-
-`watch diff <source> [name]` prints each changed item's heading and unified
-line diffs with three lines of context. Skill paths are relative to the skill
-root and prefixed by the skill name, such as `pdf/SKILL.md`. Instruction and
-artifact paths are relative to the item.
-`--kind skill|instructions|artifact` filters changes and disambiguates shared
-names. With no matching changes, diff prints `up to date`.
-
-```text
-~ changed  code-review (instructions)  local:~/Developer/team-rules  6c09c94 -> 9661957
---- a/code-review.md
-+++ b/code-review.md
-@@ -2,7 +2,7 @@
- Review checklist:
- Read the change.
- Check correctness.
--Review the code.
-+Review the code and tests.
- Check tests.
- Check edge cases.
- Record findings.
-```
-
-Mode changes print `mode pdf/run.sh: 644 -> 755`; unchanged modes are omitted.
-Binary content prints `Binary file <path> differs`. Links print
-`link <path>: <old> -> <new>` (`none` for an absent link); directories print
-`directory <path> added` or `directory <path> removed`.
-
-`watch seen <source>` acknowledges current content. `--revision <rev>` resolves
-a Git revision to its full commit ID and can select an older commit. Well-known
-sources do not accept `--revision`. `watch remove <source>` removes the
-subscription and baseline while preserving declarations, locks, and installed
-content. Diff, seen, and remove accept a subscribed alias, source ID, or location.
-
-Mutation confirmations use normalized source IDs:
-
-```text
-Watching local:~/Developer/team-rules from 6c09c94.
-Marked local:~/Developer/team-rules seen at 9661957.
-Stopped watching local:~/Developer/team-rules; installations are unchanged.
-```
-
-Well-known confirmations omit revisions: `Watching <source ID>.` and
-`Marked <source ID> seen.` Add, seen, and remove do not accept `--json`.
-Status and diff emit one JSON object each with `--json`; revisions remain full.
-They can fetch upstream content without changing declarations, locks, watch
-baselines, installations, or source working trees. Uncommitted source files are
-ignored. Scheduling checks is left to the caller.
-
-Watch baselines live in `.agent/agents.watch` for project scope or
-`~/.agents/agents.watch` for user scope. `agents.yaml` owns subscriptions.
-A missing subscription suggests `Run 'skill watch' to list subscriptions`;
-an invalid revision suggests providing a Git revision that resolves to a commit
-in the watched source. Operation failures exit 1; invalid options and unknown
-subcommands exit 64, as elsewhere in the CLI.
 
 ## Update, Restore, Remove, and Initialize
 
@@ -252,15 +155,15 @@ File comparisons use unified line diffs with three lines of context and
 `--- /dev/null`; removed files use `+++ /dev/null`. Missing trailing newlines
 are marked with `\ No newline at end of file`. Empty file creation or removal
 prints only `empty file <path> added` or `empty file <path> removed`. Binary, mode,
-link, and directory changes use the same rendering as watch diffs. Skill updates
-include executable-only changes even when the revision and content hash are
+link, and directory changes appear in the preview. Skill updates include
+executable-only changes even when the revision and content hash are
 unchanged. Mode labels `644` and `755` represent the absence or presence of any
 execute bit, not a complete POSIX permission mask. Content hashes exclude modes.
 
 Skill content differences appear once per skill, using paths relative to its
 root prefixed by its name. Identical changes across installations are combined.
 Recipient-specific differences, such as divergent local copies, are labeled by
-recipient. Installation links moving between cached snapshots are omitted.
+recipient. Installation links moving between internal deployment snapshots are omitted.
 Links to live edit targets and changes between link, copy, and edit modes remain
 visible, as do symbolic links within the skill content.
 
@@ -296,7 +199,7 @@ for each agent while file diffs appear once.
 Preview only. Run again with --apply to write these changes.
 ```
 
-When `agents.resolved` is missing, the preview begins with
+When `facet.lock` is missing, the preview begins with
 `Lock missing: earlier membership is unknown.` Membership additions do
 not imply that target files were absent. Applying still rejects existing
 content that the scope does not manage, including an already-correct live link.
@@ -352,10 +255,13 @@ Each root is an explicit project directory; `--root` cannot combine with user
 scope. A nonexistent root is an error. Without roots, project scope uses the
 current directory and user scope uses HOME.
 
-| Scope | Declaration | Lock | Cache |
-| --- | --- | --- | --- |
-| Project | `.agent/agents.yaml` | `.agent/agents.resolved` | `.agent/cache/` |
-| User | `~/.agents/agents.yaml` | `~/.agents/agents.resolved` | `~/.agents/cache/` |
+| Scope | Declaration | Lock | Runtime state | Cache |
+| --- | --- | --- | --- | --- |
+| Project | `facet.yaml` | `facet.lock` | `.agents/.facet/` | `.agents/.facet/cache/` |
+| User | `~/.config/kagome/facet.yaml` | `~/.config/kagome/facet.lock` | `~/.local/state/kagome/` | `~/.cache/kagome/` |
+
+The user paths use XDG defaults. Absolute `XDG_CONFIG_HOME`, `XDG_STATE_HOME`,
+and `XDG_CACHE_HOME` replace their respective base directories.
 
 Project skills install in `.agents/skills` or, for Claude Code, `.claude/skills`.
 With `--scope user`, each recipient gets its own installation. Codex uses
@@ -363,7 +269,7 @@ With `--scope user`, each recipient gets its own installation. Codex uses
 `$CLAUDE_CONFIG_DIR/skills` (default `~/.claude/skills`). Run
 `skill list --scope user --json` to see each managed path.
 
-`agents.yaml` uses core's [YAML declaration format](https://github.com/agents-tools/agents-core/blob/0.3.8/Documentation/Reference/Manifest.md).
+`facet.yaml` uses core's [YAML declaration format](https://github.com/kagome-sh/core/blob/master/Documentation/Reference/Manifest.md).
 The root mapping requires `version: 1`. A declaration can combine skill and
 instruction components:
 
@@ -381,19 +287,17 @@ components:
   - kind: instructions
     sections:
       - {name: guide}
-watch: [team]
 ```
 
 Skill operations edit the declaration through core's document layer. Semantic
 no-ops preserve every byte; changes preserve unrelated comments and ordering,
-instruction selections, locked instruction records and targets. A scope with
-lock or watch state but no `agents.yaml` fails with a missing-declaration error;
-restore the declaration from version control before retrying.
+other component declarations and locked records, and `facet.local.yaml`
+if present. Restore a missing `facet.yaml` from version control when the scope
+already has a lock.
 
 Project roots are the current directory, not a search up the Git ancestry.
 Core resolves installation locations, including `CODEX_HOME`,
-`CLAUDE_CONFIG_DIR`, and `XDG_CONFIG_HOME` when applicable. User state remains
-under HOME's `.agents` directory.
+`CLAUDE_CONFIG_DIR`, and `XDG_CONFIG_HOME` when applicable.
 
 Read commands and previews do not recover interrupted transactions or write
 declarations, locks, or installations. Doctor inspects existing state without
@@ -404,8 +308,8 @@ reported as skill check `pending-recovery`; an unresolved conflict uses
 Both are error checks: the state is inconsistent until recovery, so doctor sets
 `ok` to false and exits 1. Human
 output includes the affected state directory. To finish recovery, run
-`skill install --scope user` for `~/.agents`, or run `skill install` in the
-project root for that project's `.agent` directory.
+`skill install --scope user` for user state or run `skill install` in the
+affected project root.
 
 Other read commands fail on pending recovery without changing the journal or
 scope state. An unresolved transaction conflict identifies retained locations;
@@ -427,7 +331,7 @@ same path rules. JSON retains full revisions, hashes, and absolute paths.
 
 Manifest failures report each diagnostic as
 `<path>:<line>:<column>: <severity> [<code>]: <message>`, followed by any related
-locations. The remedy asks you to fix the reported `agents.yaml` diagnostics
+locations. The remedy asks you to fix the reported `facet.yaml` diagnostics
 and retry. These failures exit 1 and leave stdout empty, including with `--json`.
 
 Errors preserve line breaks. The first line starts with `Error: `; every
@@ -475,9 +379,8 @@ one object and a trailing newline; recovery notices remain on stderr.
 All reports have integer `schemaVersion: 1`. Object keys are sorted. Arrays
 follow core's deterministic ordering; doctor roots retain input order.
 Optional properties are omitted when unavailable, never encoded as `null`.
-Filesystem paths, including update file paths, are absolute. Watch item `oldPath`
-and `newPath` are relative to the source search root (`--path` when present);
-watch diff file `path` is item-relative. File bytes use standard base64. Missing
+Filesystem paths, including update file paths, are absolute. File bytes use
+standard base64. Missing
 `before` or `after` means that entry is absent, distinct from an empty file or
 directory.
 Clients should ignore unknown properties; incompatible changes require a new
@@ -488,8 +391,6 @@ schema version. Diagnostic IDs are core-defined strings, not a closed enum.
 | `list --json` | [Installed list](Schemas/installed-list.schema.json) | `schemaVersion`, `kind: "installed"`, `scope`, `skills` |
 | `list <source> --json` | [Source list](Schemas/source-list.schema.json) | `schemaVersion`, `kind: "source"`, `scope`, `source`, `skills` |
 | `update --json` | [Update](Schemas/update.schema.json) | `schemaVersion`, `scope`, `changed`, `skills` |
-| `watch status --json`, `watch --json` | [Watch status](Schemas/watch-status.schema.json) | `schemaVersion`, `scope`, `sources` |
-| `watch diff --json` | [Watch diff](Schemas/watch-diff.schema.json) | `schemaVersion`, `scope`, `source` |
 | `install --json` | [Install](Schemas/install.schema.json) | `schemaVersion`, `scope`, `skills` |
 | `doctor --json` | [Doctor](Schemas/doctor.schema.json) | `schemaVersion`, `ok`, `roots` |
 

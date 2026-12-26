@@ -31,8 +31,8 @@ struct ExecutableTests {
     let displayPath = scope == "user" ? "~/.codex/skills/demo" : ".agents/skills/demo"
     #expect(humanList.contains(displayPath))
     #expect(!humanList.contains(installed.path))
-    let lock = try Data(contentsOf: fixture.state("agents.resolved", scope: scope))
-    let declaration = try Data(contentsOf: fixture.state("agents.yaml", scope: scope))
+    let lock = try Data(contentsOf: fixture.state("facet.lock", scope: scope))
+    let declaration = try Data(contentsOf: fixture.state("facet.yaml", scope: scope))
     try FileManager.default.removeItem(at: installed)
     let missing = try fixture.success(["doctor", "--json"] + scopeArguments).json()
     let roots = try #require(missing["roots"] as? [[String: Any]])
@@ -44,7 +44,7 @@ struct ExecutableTests {
     let restoredSkills = try #require(restored["skills"] as? [[String: String]])
     #expect(
       restoredSkills == [["name": "demo", "agent": "codex", "mode": mode, "path": installed.path]])
-    #expect(try Data(contentsOf: fixture.state("agents.resolved", scope: scope)) == lock)
+    #expect(try Data(contentsOf: fixture.state("facet.lock", scope: scope)) == lock)
     let file = installed.appendingPathComponent("SKILL.md")
     let original = try Data(contentsOf: file)
     try fixture.skill(body: "Updated upstream content")
@@ -73,8 +73,8 @@ struct ExecutableTests {
       Set(before.keys) == ["kind", "base64", "executable"] && before["kind"] as? String == "file")
     #expect(Data(base64Encoded: try #require(before["base64"] as? String)) == original)
     #expect(try Data(contentsOf: file) == original)
-    #expect(try Data(contentsOf: fixture.state("agents.resolved", scope: scope)) == lock)
-    #expect(try Data(contentsOf: fixture.state("agents.yaml", scope: scope)) == declaration)
+    #expect(try Data(contentsOf: fixture.state("facet.lock", scope: scope)) == lock)
+    #expect(try Data(contentsOf: fixture.state("facet.yaml", scope: scope)) == declaration)
     let applied = try fixture.success(["update", "--apply"] + scopeArguments)
     let diffIndex = try #require(applied.stdout.range(of: "+Updated upstream content")?.lowerBound)
     let appliedIndex = try #require(
@@ -98,7 +98,7 @@ struct ExecutableTests {
     let available = try fixture.success(["add", fixture.source.path])
     #expect(available.stdout.contains("one") && available.stdout.contains("two"))
     #expect(available.stdout.contains("--all"))
-    #expect(!FileManager.default.fileExists(atPath: fixture.state("agents.yaml").path))
+    #expect(!FileManager.default.fileExists(atPath: fixture.state("facet.yaml").path))
     let list = try fixture.success([
       "list", fixture.source.path, "--full-depth", "--path", "skills", "--json",
     ]).json()
@@ -160,9 +160,10 @@ struct ExecutableTests {
       #expect(root["scope"] as? String == "project")
       #expect((root["checks"] as? [Any])?.isEmpty == true)
     }
-    #expect(!FileManager.default.fileExists(atPath: fixture.state("agents.yaml").path))
+    #expect(!FileManager.default.fileExists(atPath: fixture.state("facet.yaml").path))
     #expect(
-      !FileManager.default.fileExists(atPath: fixture.project.appendingPathComponent(".agent").path)
+      !FileManager.default.fileExists(
+        atPath: fixture.project.appendingPathComponent(".agents").path)
     )
     try fixture.skill()
     try fixture.commit()
@@ -198,16 +199,22 @@ struct ExecutableTests {
   func doctorLeavesRecoveryUnchanged(scope: String, journal: String) throws {
     let fixture = try CLIFixture()
     let state = fixture.state("", scope: scope)
-    let cache = fixture.state("cache/content", scope: scope)
+    let store = fixture.store(scope: scope)
+    let cache = store.cacheDirectory.appendingPathComponent("content")
+    try FileManager.default.createDirectory(at: state, withIntermediateDirectories: true)
+    try FileManager.default.createDirectory(
+      at: store.configDirectory, withIntermediateDirectories: true)
     try FileManager.default.createDirectory(at: cache, withIntermediateDirectories: true)
     let files = [
-      fixture.state(journal, scope: scope), fixture.state("agents.yaml", scope: scope),
-      fixture.state("agents.resolved", scope: scope), cache.appendingPathComponent("snapshot"),
+      fixture.state(journal, scope: scope), fixture.state("facet.yaml", scope: scope),
+      fixture.state("facet.lock", scope: scope), cache.appendingPathComponent("snapshot"),
     ]
     for (file, content) in zip(
       files,
       [
-        Data("unfinished journal".utf8), Data("incomplete declaration".utf8),
+        journal == "transaction.new"
+          ? CLIFixture.unstartedJournal : Data("unfinished journal".utf8),
+        Data("incomplete declaration".utf8),
         Data("incomplete lock".utf8),
         Data([0, 255]),
       ])
@@ -251,7 +258,8 @@ struct ExecutableTests {
               ? "skills error: Unresolved transaction conflict"
               : "skills error: Transaction recovery is pending"))
         #expect(result.stdout.contains(unresolved ? "Retained locations:" : remedy))
-        #expect(result.stdout.contains(scope == "user" ? "(~/.agents)" : "(.agent)"))
+        #expect(
+          result.stdout.contains(scope == "user" ? "(~/.local/state/kagome)" : "(.agents/.facet)"))
       }
       #expect(try FileManager.default.subpathsOfDirectory(atPath: state.path).sorted() == paths)
       #expect(try files.map { try Data(contentsOf: $0) } == before)
@@ -363,7 +371,7 @@ struct ExecutableTests {
   @Test func rootHelpExamples() throws {
     let fixture = try CLIFixture()
     let result = try fixture.success(["--help"])
-    #expect(result.stdout.contains("OVERVIEW: Manage agent skills from declared sources."))
+    #expect(result.stdout.contains("OVERVIEW: Manage agent skills with Facet declarations."))
     #expect(
       result.stdout.contains(
         """
@@ -382,7 +390,7 @@ struct ExecutableTests {
         ["add"], ["list"], ["remove"], ["update"],
         ["install"], ["doctor"],
       ],
-      "Where state lives: project (./.agent) or user (~/.agents). Default: project."
+      "Use project (./facet.yaml) or user (~/.config/kagome/facet.yaml) declarations. Default: project."
     ),
     (
       [["add"]],

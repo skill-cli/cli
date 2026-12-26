@@ -1,8 +1,8 @@
 # Releasing skill
 
-Release in dependency order: **agents-tools/agents-core → the CLIs → their Homebrew
+Release in dependency order: **kagome-sh/core → the CLIs → their Homebrew
 taps**. This checklist owns the `skill` executable release. Core owns its
-[release policy](https://github.com/agents-tools/agents-core/blob/0.3.8/Documentation/Reference/Release.md);
+[release policy](https://github.com/kagome-sh/core/blob/master/Documentation/Reference/Release.md);
 the [skill tap](https://github.com/skill-cli/homebrew-tap#readme) owns formula
 maintenance and publication. Tagging, releases, and tap publication require
 maintainer authorization.
@@ -17,31 +17,31 @@ and publishing each refuse to run unless the earlier blocks set their markers.
 
 ## Prepare the Candidate
 
-Release timing follows the family [versioning policy](https://github.com/agents-tools/.github/blob/master/VERSIONING.md),
+Release timing follows the family [versioning policy](https://github.com/kagome-sh/.github/blob/master/VERSIONING.md),
 which defers to the governing delivery workflow. Include the version change and
 changelog entry in the requirement's final delivery candidate.
 
 1. In a task worktree based on current `origin/master`, select a published core
-   version. Replace the development revision pin with a
+   version. Use a remote dependency with a
    minor-bounded range while core is `0.x`, for example:
 
    ```swift
-   .package(url: "https://github.com/agents-tools/agents-core.git", "0.3.8"..<"0.4.0")
+   .package(url: "https://github.com/kagome-sh/core.git", "0.3.8"..<"0.4.0")
    ```
 
    Use the actual released version and the next minor version with patch zero.
    Once core is `1.x`, use `from:` to allow compatible updates up to the next
    major. Resolve dependencies and commit `Package.resolved` with the manifest.
 2. Choose the CLI version under the family
-   [versioning policy](https://github.com/agents-tools/.github/blob/master/VERSIONING.md).
+   [versioning policy](https://github.com/kagome-sh/.github/blob/master/VERSIONING.md).
    Update `BuildInfo.version` in `Sources/CLI/EntryPoint.swift`;
    it is compiled into the binary and works in source archives without Git.
    Tests compare output against this constant, not a duplicate version literal.
-3. Follow the family [versioning policy](https://github.com/agents-tools/.github/blob/master/VERSIONING.md).
+3. Follow the family [versioning policy](https://github.com/kagome-sh/.github/blob/master/VERSIONING.md).
    Move the shipped entries from [Unreleased](../../CHANGELOG.md#unreleased)
    into a versioned section, retaining Unreleased for subsequent work. Prepare
    release notes covering changes, fixes, and upgrade steps, and follow the
-   family [change flow](https://github.com/agents-tools/.github/blob/master/MAINTENANCE.md#change-flow).
+   family [change flow](https://github.com/kagome-sh/.github/blob/master/MAINTENANCE.md#change-flow).
 
 ## Verify the Release Commit
 

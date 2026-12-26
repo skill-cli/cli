@@ -20,10 +20,9 @@ steps:
     cwd: ~/skills
     show: false
   - run: skill add ~/skills review commit
-  - run: skill watch add ~/skills
   - run: printf 'Check edge cases.\n' >> ~/skills/review/SKILL.md
   - run: git -C ~/skills commit -qam "Expand review"
-  - run: skill watch
+  - run: skill update
   - run: skill update --apply
 expect:
   - file: ~/project/.agents/skills/review/SKILL.md

@@ -1,6 +1,6 @@
-import AgentsCore
-import AgentsSkills
 import Foundation
+import KagomeCore
+import KagomeSkills
 import Testing
 
 @testable import CLI

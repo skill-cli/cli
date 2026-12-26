@@ -1,18 +1,17 @@
-import AgentsCore
 import Foundation
+import KagomeCore
 import Testing
 
 struct ManifestBoundaryTests {
   @Test(arguments: ["project", "user"])
-  func noOpCommandsPreserveDeclarationCommentsAndWatch(_ scope: String) throws {
+  func noOpCommandsPreserveDeclarationCommentsAndLock(_ scope: String) throws {
     let fixture = try CLIFixture()
     try fixture.skill()
     try fixture.commit()
     let options = ["--scope", scope]
     try fixture.success(["add", fixture.source.path, "demo", "--agent", "codex"] + options)
     try fixture.success(["add", fixture.source.path, "demo", "--agent", "codex"] + options)
-    try fixture.success(["watch", "add", fixture.source.path] + options)
-    let url = fixture.state("agents.yaml", scope: scope)
+    let url = fixture.state("facet.yaml", scope: scope)
     let text = try String(contentsOf: url, encoding: .utf8)
     try fixture.writeManifest(
       "# Project choices\n"
@@ -25,38 +24,39 @@ struct ManifestBoundaryTests {
     #expect(commented.contains("# Project choices"))
     #expect(commented.contains("# Skill ownership"))
     let declaration = try Data(contentsOf: url)
-    let watch = try Data(contentsOf: fixture.state("agents.watch", scope: scope))
+    let lock = try Data(contentsOf: fixture.state("facet.lock", scope: scope))
     for command in [
       ["add", fixture.source.path, "demo", "--agent", "codex"],
       ["install"], ["update", "--apply"], ["remove", "demo", "--agent", "cursor"],
-      ["list", "--json"], ["watch", "--json"],
+      ["list", "--json"],
     ] {
       try fixture.success(command + options)
       #expect(try Data(contentsOf: url) == declaration)
-      #expect(try Data(contentsOf: fixture.state("agents.watch", scope: scope)) == watch)
+      #expect(try Data(contentsOf: fixture.state("facet.lock", scope: scope)) == lock)
     }
   }
 
-  @Test(arguments: ["project", "user"], ["agents.resolved", "agents.watch"])
-  func missingDeclarationExplainsFailureWithoutWriting(scope: String, orphan: String) throws {
+  @Test(arguments: ["project", "user"])
+  func missingDeclarationExplainsFailureWithoutWriting(_ scope: String) throws {
     let fixture = try CLIFixture()
-    let directory = fixture.state("", scope: scope)
-    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    let bytes =
-      try orphan == "agents.resolved"
-      ? JSONEncoder().encode(ResolvedLedger()) : JSONEncoder().encode(WatchState())
-    try bytes.write(to: fixture.state(orphan, scope: scope))
+    let store = fixture.store(scope: scope)
+    try FileManager.default.createDirectory(
+      at: store.configDirectory, withIntermediateDirectories: true)
+    let bytes = try JSONEncoder().encode(ResolvedLedger())
+    try bytes.write(to: store.resolvedURL)
     for command in [
       ["list", "--json"], ["update", "--json"], ["install"],
-      ["watch", "--json"], ["watch", "add", fixture.source.path],
     ] {
       let result = try fixture.run(command + ["--scope", scope])
       #expect(result.status == 1 && result.stdout.isEmpty)
       #expect(result.stderr.contains("Missing declaration at"))
-      #expect(result.stderr.contains("agents.yaml"))
-      #expect(result.stderr.contains("Restore agents.yaml from version control"))
-      #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path) == [orphan])
-      #expect(try Data(contentsOf: fixture.state(orphan, scope: scope)) == bytes)
+      #expect(result.stderr.contains("facet.yaml"))
+      #expect(result.stderr.contains("Restore facet.yaml from version control"))
+      #expect(
+        try FileManager.default.contentsOfDirectory(atPath: store.configDirectory.path) == [
+          "facet.lock"
+        ])
+      #expect(try Data(contentsOf: store.resolvedURL) == bytes)
     }
   }
 
@@ -67,15 +67,16 @@ struct ManifestBoundaryTests {
     try fixture.commit()
     let options = ["--scope", scope]
     try fixture.success(["add", fixture.source.path, "demo", "--agent", "codex"] + options)
-    try fixture.success(["watch", "add", fixture.source.path] + options)
-    let files = ["agents.yaml", "agents.resolved", "agents.watch", journal]
-    try Data("unfinished journal".utf8).write(to: fixture.state(journal, scope: scope))
+    let files = ["facet.yaml", "facet.lock", journal]
+    let bytes =
+      journal == "transaction.new"
+      ? CLIFixture.unstartedJournal : Data("unfinished journal".utf8)
+    try bytes.write(to: fixture.state(journal, scope: scope))
     let before = try files.map { try Data(contentsOf: fixture.state($0, scope: scope)) }
     let directory = fixture.state("", scope: scope)
     let paths = try FileManager.default.subpathsOfDirectory(atPath: directory.path).sorted()
     for command in [
       ["list", "--json"], ["list", fixture.source.path, "--json"], ["update", "--json"],
-      ["watch", "--json"], ["watch", "diff", "source", "--json"],
     ] {
       let result = try fixture.run(command + options)
       #expect(result.status == 1 && result.stdout.isEmpty)
@@ -103,29 +104,29 @@ struct ManifestBoundaryTests {
     ])
   func malformedYAMLHasLocatedDiagnostics(scope: String, source: String) throws {
     let fixture = try CLIFixture()
-    let directory = fixture.state("", scope: scope)
+    let directory = fixture.store(scope: scope).configDirectory
     try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-    let url = fixture.state("agents.yaml", scope: scope)
+    let url = fixture.state("facet.yaml", scope: scope)
     let bytes = Data(source.utf8)
     try bytes.write(to: url)
-    for command in [["list", "--json"], ["update", "--json"], ["watch", "--json"]] {
+    for command in [["list", "--json"], ["update", "--json"]] {
       let result = try fixture.run(command + ["--scope", scope])
       #expect(result.status == 1 && result.stdout.isEmpty)
       #expect(
         result.stderr.range(
-          of: #"agents\.yaml:[0-9]+:[0-9]+: error \[manifest\.[A-Za-z0-9_.]+\]:"#,
+          of: #"facet\.yaml:[0-9]+:[0-9]+: error \[manifest\.[A-Za-z0-9_.]+\]:"#,
           options: .regularExpression) != nil)
-      #expect(result.stderr.hasSuffix("\n  Fix the reported agents.yaml diagnostics and retry.\n"))
+      #expect(result.stderr.hasSuffix("\n  Fix the reported facet.yaml diagnostics and retry.\n"))
       if source.contains("unexpectedField") {
         #expect(result.stderr.contains("unexpectedField"))
       }
       if source.contains("defaultAgents") {
-        #expect(result.stderr.contains("agents.yaml:2:1: error [manifest.key.duplicate]:"))
+        #expect(result.stderr.contains("facet.yaml:2:1: error [manifest.key.duplicate]:"))
         #expect(!result.stderr.contains("related location"))
       }
       #expect(try Data(contentsOf: url) == bytes)
       #expect(
-        try FileManager.default.contentsOfDirectory(atPath: directory.path) == ["agents.yaml"])
+        try FileManager.default.contentsOfDirectory(atPath: directory.path) == ["facet.yaml"])
     }
   }
 
@@ -135,17 +136,17 @@ struct ManifestBoundaryTests {
     try fixture.skill()
     try fixture.commit()
     try fixture.success(["add", fixture.source.path, "demo", "--scope", scope])
-    let url = fixture.state("agents.yaml", scope: scope)
+    let url = fixture.state("facet.yaml", scope: scope)
     let text = try String(contentsOf: url, encoding: .utf8)
     let component = try #require(
       text.split(separator: "\n").first { $0.contains("kind") && $0.contains("skills") })
     try fixture.writeManifest(text + String(component) + "\n", scope: scope)
     let before = try Data(contentsOf: url)
-    let lock = try Data(contentsOf: fixture.state("agents.resolved", scope: scope))
+    let lock = try Data(contentsOf: fixture.state("facet.lock", scope: scope))
     let result = try fixture.run(["add", fixture.source.path, "demo", "--scope", scope])
     #expect(result.status == 1 && result.stdout.isEmpty)
     #expect(result.stderr.contains("skill selection is ambiguous"))
     #expect(try Data(contentsOf: url) == before)
-    #expect(try Data(contentsOf: fixture.state("agents.resolved", scope: scope)) == lock)
+    #expect(try Data(contentsOf: fixture.state("facet.lock", scope: scope)) == lock)
   }
 }

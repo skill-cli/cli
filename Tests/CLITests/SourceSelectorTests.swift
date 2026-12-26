@@ -1,5 +1,5 @@
-import AgentsCore
 import Foundation
+import KagomeCore
 import Testing
 
 struct SourceSelectorTests {
@@ -40,7 +40,7 @@ struct SourceSelectorTests {
     ])
     #expect(result.status == 1)
     #expect(result.stderr.contains("different requirements"))
-    #expect(!FileManager.default.fileExists(atPath: fixture.state("agents.yaml").path))
+    #expect(!FileManager.default.fileExists(atPath: fixture.state("facet.yaml").path))
   }
 
   @Test func sourcesSharingALastComponentGetDistinctAliases() throws {
@@ -51,9 +51,13 @@ struct SourceSelectorTests {
     try FileManager.default.createDirectory(
       at: mirror.deletingLastPathComponent(), withIntermediateDirectories: true)
     try fixture.git(["clone", "--quiet", fixture.source.path, mirror.path])
+    let other = mirror.appendingPathComponent("skills/other")
+    try FileManager.default.moveItem(at: mirror.appendingPathComponent("skills/demo"), to: other)
+    try Data("---\nname: other\ndescription: Fixture skill\n---\n".utf8).write(
+      to: other.appendingPathComponent("SKILL.md"))
     try fixture.success(["add", fixture.source.path, "--agent", "codex"])
-    try fixture.success(["watch", "add", mirror.path])
-    let watched = try fixture.declaration().sources
-    #expect(Set(watched.keys) == ["source", "mirror-source"])
+    try fixture.success(["add", mirror.path, "other", "--mode", "edit"])
+    let sources = try fixture.declaration().sources
+    #expect(Set(sources.keys) == ["source", "mirror-source"])
   }
 }

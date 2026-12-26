@@ -1,10 +1,11 @@
-import AgentsCore
 import ArgumentParser
 import Foundation
+import KagomeCore
 
 struct ScopeOptions: ParsableArguments {
   @Option(
-    help: "Where state lives: project (./.agent) or user (~/.agents). Default: project.",
+    help:
+      "Use project (./facet.yaml) or user (~/.config/kagome/facet.yaml) declarations. Default: project.",
     transform: parseScope)
   var scope: InstallScope = .project
 

@@ -1,5 +1,5 @@
-import AgentsCore
 import Foundation
+import KagomeCore
 import Testing
 
 #if canImport(Darwin)
@@ -61,7 +61,7 @@ struct SkillOutputExecutableTests {
     try fixture.commit()
     try fixture.success(["add", fixture.source.path, "pdf"])
     let revision = try fixture.git(["rev-parse", "HEAD"]).stdout.prefix(7)
-    for (mode, value): (String, AgentsCore.InstallMode) in [
+    for (mode, value): (String, KagomeCore.InstallMode) in [
       ("copy", .copy), ("edit", .edit), ("link", .link),
     ] {
       try fixture.replaceSkill(
@@ -171,15 +171,16 @@ struct SkillOutputExecutableTests {
       try fixture.skill("pdf", body: "Updated content")
       try fixture.commit()
     }
-    let journal = fixture.state("transaction.new")
-    try Data("partial journal".utf8).write(to: journal)
+    let marker = fixture.state("git-refs.pending")
+    try Data().write(to: marker)
     let preview = try fixture.run(["update"])
     #expect(preview.status == 1 && preview.stdout.isEmpty)
-    #expect(try Data(contentsOf: journal) == Data("partial journal".utf8))
+    #expect(try Data(contentsOf: marker).isEmpty)
     let arguments = command == "update" ? ["update", "--apply"] : ["remove", "pdf"]
     let applied = try fixture.run(arguments)
     #expect(applied.status == 0)
-    #expect(applied.stderr == "Recovered interrupted transaction at .agent; retrying once.\n")
+    #expect(
+      applied.stderr == "Recovered interrupted transaction at .agents/.facet; retrying once.\n")
     if command == "update" {
       let newRevision = try fixture.git(["rev-parse", "HEAD"]).stdout.prefix(7)
       #expect(
@@ -188,7 +189,7 @@ struct SkillOutputExecutableTests {
     } else {
       #expect(applied.stdout.hasSuffix("Removed pdf for claude-code, codex.\n"))
     }
-    #expect(!FileManager.default.fileExists(atPath: journal.path))
+    #expect(!FileManager.default.fileExists(atPath: marker.path))
   }
 
 }

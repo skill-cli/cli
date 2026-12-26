@@ -1,5 +1,5 @@
-import AgentsCore
 import Foundation
+import KagomeCore
 import Testing
 
 @testable import CLI
@@ -45,11 +45,13 @@ struct HumanExecutableTests {
     let source = fixture.home.appendingPathComponent("Developer/skills")
     try FileManager.default.createDirectory(
       at: source.deletingLastPathComponent(), withIntermediateDirectories: true)
-    try FileManager.default.moveItem(at: fixture.source, to: source)
-    try FileManager.default.createDirectory(at: fixture.source, withIntermediateDirectories: true)
-    let watched = try fixture.success(["watch", "add", source.path]).stdout
-    #expect(watched.hasPrefix("Watching local:~/Developer/skills from "))
-    #expect(try fixture.success(["watch"]).stdout == "local:~/Developer/skills  up to date\n")
+    try fixture.git(["clone", "--quiet", fixture.source.path, source.path])
+    try fixture.success(["add", source.path, "pdf", "--branch", "main"])
+    try fixture.skill("pdf", body: "Updated content")
+    try fixture.commit()
+    try fixture.git(["-C", source.path, "pull", "--ff-only"])
+    let preview = try fixture.success(["update"]).stdout
+    #expect(preview.contains("~ changed  pdf  local:~/Developer/skills"))
     let invalid = try fixture.run(["unknown"])
     #expect(invalid.status == 64 && invalid.stdout.isEmpty)
     #expect(
@@ -100,22 +102,19 @@ struct HumanExecutableTests {
     try Data().write(to: removed)
     try fixture.commit()
     try fixture.success(["add", fixture.source.path, "pdf"])
-    try fixture.success(["watch", "add", fixture.source.path])
     try fixture.skill("pdf", body: "a\tc\nControl: \u{1b}[32m\0")
     try FileManager.default.removeItem(at: removed)
     try Data().write(to: added)
     try fixture.commit()
-    for arguments in [["update"], ["watch", "diff", fixture.source.path, "pdf"]] {
-      let output = try fixture.success(arguments).stdout
-      #expect(output.contains("-a\tb\\r\n"))
-      #expect(output.contains("+a\tc\n"))
-      #expect(output.contains("-Control: \\x1b[31m\\x00\n"))
-      #expect(output.contains("+Control: \\x1b[32m\\x00\n"))
-      #expect(output.contains("empty file pdf/new-empty added\n"))
-      #expect(output.contains("empty file pdf/old-empty removed\n"))
-      #expect(!output.contains("+++ b/pdf/new-empty") && !output.contains("--- a/pdf/old-empty"))
-      #expect(!output.contains("\u{1b}") && !output.contains("\r") && !output.contains("\0"))
-    }
+    let output = try fixture.success(["update"]).stdout
+    #expect(output.contains("-a\tb\\r\n"))
+    #expect(output.contains("+a\tc\n"))
+    #expect(output.contains("-Control: \\x1b[31m\\x00\n"))
+    #expect(output.contains("+Control: \\x1b[32m\\x00\n"))
+    #expect(output.contains("empty file pdf/new-empty added\n"))
+    #expect(output.contains("empty file pdf/old-empty removed\n"))
+    #expect(!output.contains("+++ b/pdf/new-empty") && !output.contains("--- a/pdf/old-empty"))
+    #expect(!output.contains("\u{1b}") && !output.contains("\r") && !output.contains("\0"))
     let error = try fixture.run(["--unknown\u{1b}[31m"])
     #expect(error.stderr.contains("\\x1b[31m") && !error.stderr.contains("\u{1b}"))
   }

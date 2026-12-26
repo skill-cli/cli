@@ -1,6 +1,6 @@
-import AgentsCore
 import ArgumentParser
 import Foundation
+import KagomeCore
 
 #if canImport(Darwin)
   import Darwin
@@ -15,7 +15,7 @@ enum BuildInfo {
 struct SkillCLI: ParsableCommand {
   static let configuration = CommandConfiguration(
     commandName: "skill",
-    abstract: "Manage agent skills from declared sources.",
+    abstract: "Manage agent skills with Facet declarations.",
     discussion: """
       Examples:
         skill add github.com/owner/skills pdf-forms
@@ -26,7 +26,7 @@ struct SkillCLI: ParsableCommand {
       """,
     subcommands: [
       Add.self, ListSkills.self, Remove.self, UpdateSkills.self, Initialize.self, Install.self,
-      Doctor.self, Watch.self,
+      Doctor.self,
     ]
   )
 
@@ -73,7 +73,7 @@ enum EntryPoint {
         exit(code.rawValue)
       }
       Terminal.error(
-        Terminal.failureMessage(error), remedy: Terminal.failureRemedy(error, command: command))
+        Terminal.failureMessage(error), remedy: Terminal.failureRemedy(error))
       exit(1)
     }
   }
