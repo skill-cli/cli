@@ -49,7 +49,7 @@ The demo job builds `skill`, re-records `.github/assets/terminal/script.yml`,
 and uploads the regenerated `recording.json` on drift for review and commit.
 
 Render and check the terminal SVGs and social preview locally with the
-`github-readme-design` toolchain against
+organization presentation toolchain against
 [skill-cli/.github's DESIGN](https://github.com/skill-cli/.github/blob/master/DESIGN.md),
 fonts, and catalog. Follow [presentation reproduction](Documentation/Reference/ReadmeDemo.md)
 for the toolchain reference and asset locations.

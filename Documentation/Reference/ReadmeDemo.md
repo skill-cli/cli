@@ -17,7 +17,7 @@ source policy is `policy / policy`.
 ## Local rendering
 
 Render and check both terminal SVGs and the social preview locally with the
-`github-readme-design` toolchain against
+organization presentation toolchain against
 [skill-cli/.github's DESIGN](https://github.com/skill-cli/.github/blob/master/DESIGN.md),
 [fonts](https://github.com/skill-cli/.github/tree/master/.github/design/fonts),
 and [catalog](https://github.com/skill-cli/.github/blob/master/profile/catalog.json).
