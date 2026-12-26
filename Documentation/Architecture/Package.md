@@ -81,9 +81,13 @@ read is needed. JSON retains exact snapshots and absolute paths.
 
 Both CLIs use the root `facet.yaml` declaration and the tool-owned JSON
 `facet.lock`. The project runtime state lives under `.agents/.facet/`.
-User config, state, and cache use Kagome's XDG paths. Skill operations
-preserve the optional `facet.local.yaml` overlay and other components'
-declarations, records, and targets.
+User scope splits configuration, data, runtime state, and acquisition caches
+across `~/.config/kagome/`, `~/.local/share/kagome/`, `~/.local/state/kagome/`,
+and `~/.cache/kagome/`, respectively. Installed links target durable deployment
+snapshots in `.agents/.facet/deployed/` or `~/.local/share/kagome/deployed/`.
+The acquisition caches in `.agents/.facet/cache/` and `~/.cache/kagome/` are
+disposable. Skill operations preserve the optional `facet.local.yaml` overlay
+and other components' declarations, records, and targets.
 Core owns validation, deterministic encoding, source mirrors, pinned content,
 installation paths, locking, transaction journals, and pruning. Read commands
 may populate caches, while doctor only inspects existing state. Mutating

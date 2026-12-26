@@ -83,23 +83,29 @@ struct InteropTests {
     let executable = URL(fileURLWithPath: path)
     try #require(FileManager.default.isExecutableFile(atPath: path))
     let fixture = try CLIFixture()
-    try fixture.skill()
-    try fixture.commit()
-    try fixture.success(["add", fixture.source.path, "demo", "--agent", "codex"])
-    let before = try fixture.success(["list", "--json"]).json()
-    for arguments in [["doctor", "--json"], ["skill", "list", "--json"]] {
+
+    func runFacet(_ arguments: [String]) throws -> CLIResult {
       let result = try fixture.process(executable, arguments, directory: fixture.project)
       try #require(result.status == 0, "\(arguments): \(result.stderr)")
-      let report = try result.json()
-      if arguments[0] == "doctor" {
-        #expect(report["ok"] as? Bool == true)
-      } else {
-        let rows = try #require(report["skills"] as? [[String: Any]])
-        #expect(rows.count == 1 && rows.first?["name"] as? String == "demo")
-      }
+      return result
     }
-    let after = try fixture.success(["list", "--json"]).json()
-    #expect(NSDictionary(dictionary: before).isEqual(to: after))
+
+    try fixture.skill()
+    try fixture.skill("second")
+    try fixture.commit()
+
+    _ = try runFacet(["skill", "add", fixture.source.path, "demo", "--agent", "codex"])
+    let skillList = try fixture.success(["list", "--json"]).json()
+    let skillRows = try #require(skillList["skills"] as? [[String: Any]])
+    #expect(skillRows.map { $0["name"] as? String } == ["demo"])
+    #expect(skillRows.map { $0["installed"] as? Bool } == [true])
     #expect(try fixture.success(["doctor", "--json"]).json()["ok"] as? Bool == true)
+
+    try fixture.success(["add", fixture.source.path, "second", "--agent", "codex"])
+    let facetList = try runFacet(["skill", "list", "--json"]).json()
+    let facetRows = try #require(facetList["skills"] as? [[String: Any]])
+    #expect(Set(facetRows.map { $0["name"] as? String }) == ["demo", "second"])
+    #expect(facetRows.map { $0["installed"] as? Bool } == [true, true])
+    #expect(try runFacet(["doctor", "--json"]).json()["ok"] as? Bool == true)
   }
 }

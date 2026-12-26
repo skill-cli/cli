@@ -14,10 +14,13 @@ These instructions describe the command surface in this repository.
 
 Project scope is the default and uses the current directory. Change directory
 to the intended project before running commands. Facet and `skill` share
-`facet.yaml` and `facet.lock` at the project root. Use `--scope user` for
-shared user config, which defaults to `~/.config/kagome/`. Core validates
-the YAML declaration and owns the JSON lock. Skill operations preserve
-unrelated declaration comments, order, locked records, and target files,
+`facet.yaml` and `facet.lock` at the project root. Use `--scope user` for the
+shared user declaration and lock. The user XDG defaults are `~/.config/kagome/`
+for configuration, `~/.local/share/kagome/` for data, `~/.local/state/kagome/`
+for runtime state, and `~/.cache/kagome/` for disposable acquisition caches.
+The disposable project acquisition cache lives in `.agents/.facet/cache/`.
+Core validates the YAML declaration and owns the JSON lock. Skill operations
+preserve unrelated declaration comments, order, locked records, and target files,
 including any project `facet.local.yaml`. Restore a missing `facet.yaml`
 from version control when the scope already has a lock.
 
@@ -43,9 +46,10 @@ or declared source alias. With no names, add installs the only discovered skill
 or prints choices when there are several. `--all` selects current and future
 members on unnamed updates. Names and `--all` cannot be combined.
 
-`link` is the default and links pinned cache content. `copy` installs pinned
-copies. Local sources in these modes must be Git repositories; only committed
-content is installed. `edit` links a live local directory and accepts no
+`link` is the default and points to a durable, pinned deployment snapshot in
+`.agents/.facet/deployed/` (project) or `~/.local/share/kagome/deployed/` (user).
+`copy` installs pinned copies. For local sources, both modes read only committed
+content from Git repositories. `edit` links a live local directory and accepts no
 requirement. `--path` narrows source discovery; `--full-depth` searches recursively.
 
 Choose at most one requirement form:

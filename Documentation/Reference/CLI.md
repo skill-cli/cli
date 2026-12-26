@@ -72,8 +72,8 @@ choices when it has several. Explicit names select those skills. `--all` selects
 all current and future members on unnamed updates; combining names and `--all`
 is a usage error.
 
-`link` links verified, pinned cache content. `copy` installs pinned copies.
-Both require a Git repository for local sources and read committed content.
+`link` points to a verified, pinned deployment snapshot. `copy` installs pinned
+copies. Both require a Git repository for local sources and read committed content.
 `edit` links live local directories and accepts no requirement.
 
 Requirement options on add map directly to declaration forms:
@@ -255,13 +255,18 @@ Each root is an explicit project directory; `--root` cannot combine with user
 scope. A nonexistent root is an error. Without roots, project scope uses the
 current directory and user scope uses HOME.
 
-| Scope | Declaration | Lock | Runtime state | Cache |
-| --- | --- | --- | --- | --- |
-| Project | `facet.yaml` | `facet.lock` | `.agents/.facet/` | `.agents/.facet/cache/` |
-| User | `~/.config/kagome/facet.yaml` | `~/.config/kagome/facet.lock` | `~/.local/state/kagome/` | `~/.cache/kagome/` |
+| Storage | Project scope | User scope (XDG defaults) |
+| --- | --- | --- |
+| Configuration (`facet.yaml` and `facet.lock`) | Project root | `~/.config/kagome/` |
+| Durable deployment snapshots | `.agents/.facet/deployed/` | `~/.local/share/kagome/deployed/` |
+| Runtime state | `.agents/.facet/` | `~/.local/state/kagome/` |
+| Disposable acquisition cache | `.agents/.facet/cache/` | `~/.cache/kagome/` |
 
-The user paths use XDG defaults. Absolute `XDG_CONFIG_HOME`, `XDG_STATE_HOME`,
-and `XDG_CACHE_HOME` replace their respective base directories.
+The user data root is `~/.local/share/kagome/`. Absolute `XDG_CONFIG_HOME`,
+`XDG_DATA_HOME`, `XDG_STATE_HOME`, and `XDG_CACHE_HOME` replace their respective
+base directories, with `kagome/` appended to each. Installed links point to
+durable deployment snapshots and continue to work after clearing the acquisition
+cache.
 
 Project skills install in `.agents/skills` or, for Claude Code, `.claude/skills`.
 With `--scope user`, each recipient gets its own installation. Codex uses
@@ -435,15 +440,3 @@ managed state, independent of physical presence: a missing target can still have
 installed before membership. `lockMissing: true` means before membership is
 unrecorded; it does not establish ownership of an existing target. These fields
 are additive within schema version 1; older reports can omit them.
-
-Watch `sources` entries (and the single diff `source` object) include `alias`,
-normalized `source`, `seen`, `current`, optional Git `commitCount`, and `changes`.
-Each baseline is either `{ "revision": "<full commit ID>" }` or
-`{ "artifacts": { "<name>": "sha256:…" } }`. Changes include `name`,
-`kind: "skill" | "instructions" | "artifact"`,
-`change: "new" | "changed" | "removed"`, `fileCount`, and available
-`oldPath`, `newPath`, `oldDigest`, and `newDigest`. Diff adds `files` with
-`path` and optional `before`/`after` snapshots; regular files include
-`kind: "file"`, `base64`, and boolean `executable`. Directory and symlink
-entries use the same shapes as update previews. Status omits file snapshots.
-Artifact digests may change with zero file differences; `fileCount` remains zero.
